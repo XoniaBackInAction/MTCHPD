@@ -43,7 +43,7 @@ Is de naam `haakproject` al bezet in Azure, dan mislukt stap 5. Kies dan een and
 | Variabele | Wanneer |
 |---|---|
 | `AZURE_APP_SKU` | `F1` om eerst gratis te proberen, zonder eigen domein. Leeg betekent `B1` |
-| `AZURE_LOCATION` | Een andere Azure-regio, zoals `northeurope`, als Azure in West Europe geen plek heeft (*No available instances*). Leeg betekent de regio van de resource group. Laat de waarde daarna staan |
+| `AZURE_LOCATION` | Een andere Azure-regio, zoals `northeurope`. Leeg betekent `francecentral`, omdat West Europe geen plek had (*No available instances*). Wijzig dit niet meer als de site eenmaal draait |
 | `CUSTOM_HOSTNAME` | `www.haakproject.nl`, zodra het domein bij TransIP is ingesteld |
 | `AZURE_SHARED_PLAN_ID` | Alleen om het App Service-plan van een andere site te delen. Zie de uitleg in `infra/bootstrap.sh` |
 
