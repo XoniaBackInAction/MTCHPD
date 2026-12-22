@@ -78,9 +78,10 @@ jobs:
       - name: Show DNS records
         run: |
           show() { az webapp show --resource-group "$RG" --name "$APP" --query "$1" -o tsv; }
-          ip=$(show inboundIpAddress)
           id=$(show customDomainVerificationId)
           host=$(show defaultHostName)
+          ip=$(getent ahostsv4 "$host" | awk 'NR == 1 { print $1 }')
+          if [ -z "$id" ] || [ -z "$ip" ]; then echo "::error::Het IP-adres of de Verification ID is niet gevonden"; exit 1; fi
           {
             echo "| Type | Naam | Waarde |"
             echo "|---|---|---|"
