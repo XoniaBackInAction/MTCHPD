@@ -1,0 +1,67 @@
+# Richt Azure in volgens infra/main.bicep. Zet geen website online; dat doet deploy.yml.
+# Start alleen met de hand. Het starten is het akkoord. Vanaf de eerste run met plan B1 lopen er kosten.
+name: Deploy infrastructure to Azure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Gedeeld met deploy.yml: infrastructuur en website mogen niet tegelijk veranderen.
+concurrency:
+  group: azure-deploy
+  cancel-in-progress: false
+
+jobs:
+  infrastructure:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.infra.outputs.appUrl }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      APP: ${{ vars.AZURE_WEBAPP_NAME }}
+    steps:
+      - name: Check settings
+        env:
+          CLIENT: ${{ vars.AZURE_CLIENT_ID }}
+          TENANT: ${{ vars.AZURE_TENANT_ID }}
+          SUB: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          missing=""
+          for v in CLIENT:AZURE_CLIENT_ID TENANT:AZURE_TENANT_ID SUB:AZURE_SUBSCRIPTION_ID RG:AZURE_RESOURCE_GROUP APP:AZURE_WEBAPP_NAME; do
+            name="${v%%:*}"
+            [ -n "${!name}" ] || missing="$missing ${v#*:}"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Deze variabelen ontbreken in GitHub:$missing. Zie README, 'Online zetten'."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v6
+
+      - name: Sign in to Azure (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Azure resources (infra/main.bicep)
+        id: infra
+        env:
+          SKU: ${{ vars.AZURE_APP_SKU || 'B1' }}
+          SHARED_PLAN: ${{ vars.AZURE_SHARED_PLAN_ID }}
+          HOST: ${{ vars.CUSTOM_HOSTNAME }}
+        run: |
+          url=$(az deployment group create \
+            --resource-group "$RG" \
+            --name "site-${GITHUB_RUN_NUMBER}" \
+            --template-file infra/main.bicep \
+            --parameters appName="$APP" planSku="$SKU" sharedPlanId="$SHARED_PLAN" customHostname="$HOST" \
+            --query properties.outputs.appUrl.value -o tsv)
+          echo "appUrl=$url" >> "$GITHUB_OUTPUT"

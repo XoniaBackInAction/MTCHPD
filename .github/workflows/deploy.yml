@@ -1,0 +1,108 @@
+# Zet de website online in de bestaande Web App. Verandert niets aan de infrastructuur; dat doet infrastructure.yml.
+# Start alleen met de hand. Het starten is het akkoord.
+name: Deploy application to Azure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Gedeeld met infrastructure.yml: infrastructuur en website mogen niet tegelijk veranderen.
+concurrency:
+  group: azure-deploy
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm test
+
+      - name: Build package
+        run: zip -qr site.zip server.js package.json public
+
+      - name: Save tested package
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ github.sha }}
+          path: site.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.site.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      APP: ${{ vars.AZURE_WEBAPP_NAME }}
+    steps:
+      - name: Check settings
+        env:
+          CLIENT: ${{ vars.AZURE_CLIENT_ID }}
+          TENANT: ${{ vars.AZURE_TENANT_ID }}
+          SUB: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          missing=""
+          for v in CLIENT:AZURE_CLIENT_ID TENANT:AZURE_TENANT_ID SUB:AZURE_SUBSCRIPTION_ID RG:AZURE_RESOURCE_GROUP APP:AZURE_WEBAPP_NAME; do
+            name="${v%%:*}"
+            [ -n "${!name}" ] || missing="$missing ${v#*:}"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Deze variabelen ontbreken in GitHub:$missing. Zie README, 'Online zetten'."
+            exit 1
+          fi
+
+      - name: Download tested package
+        uses: actions/download-artifact@v4
+        with:
+          name: site-${{ github.sha }}
+          path: package
+
+      - name: Sign in to Azure (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Check existing Web App
+        id: site
+        run: |
+          if ! host=$(az webapp show --resource-group "$RG" --name "$APP" --query defaultHostName -o tsv) || [ -z "$host" ]; then
+            echo "::error::De Web App is niet gevonden. Start eerst 'Deploy infrastructure to Azure'."
+            exit 1
+          fi
+          echo "url=https://$host" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy app
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: package/site.zip
+
+      - name: Health check
+        env:
+          URL: ${{ steps.site.outputs.url }}
+          HOST: ${{ vars.CUSTOM_HOSTNAME }}
+        run: |
+          check() {
+            for i in $(seq 1 20); do
+              if curl --connect-timeout 10 --max-time 15 -fsS "$1/healthz" >/dev/null; then echo "De site werkt: $1"; return 0; fi
+              sleep 15
+            done
+            echo "::error::$1/healthz gaf na 20 pogingen geen goed antwoord"
+            return 1
+          }
+          check "$URL"
+          if [ -n "$HOST" ]; then check "https://$HOST"; fi
