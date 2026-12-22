@@ -20,7 +20,7 @@ param planSku string = 'B1'
 @description('Leeg: eigen App Service-plan. Anders het resource-ID van een bestaand Linux-plan (B1 of hoger) in dezelfde regio, om dat te delen.')
 param sharedPlanId string = ''
 
-@description('Eigen domeinnaam, zoals www.haakproject.nl. Leeg: geen. Eerst bij TransIP instellen: een CNAME naar <appName>.azurewebsites.net en een TXT-record asuid.www.')
+@description('Eigen domeinnaam zonder www, zoals haakproject.nl. www komt er vanzelf bij. Leeg: geen. Eerst de DNS-records instellen, zie README.')
 param customHostname string = ''
 
 var ownPlan = empty(sharedPlanId)
@@ -61,6 +61,8 @@ resource site 'Microsoft.Web/sites@2023-12-01' = {
       appSettings: [
         // De workflow levert een compleet pakket aan; op de server hoeft niets gebouwd te worden.
         { name: 'SCM_DO_BUILD_DURING_DEPLOYMENT', value: 'false' }
+        // Hoofdadres: server.js stuurt www hiernaar door.
+        { name: 'PRIMARY_HOST', value: customHostname }
       ]
     }
   }
@@ -83,37 +85,27 @@ resource scmBasicAuth 'Microsoft.Web/sites/basicPublishingCredentialsPolicies@20
   }
 }
 
-// Eigen domeinnaam met een gratis certificaat (B1 of hoger), in drie stappen:
-// naam koppelen, certificaat maken, https aanzetten (sni-binding.bicep). Azure vernieuwt het certificaat zelf.
-resource customHostnameBinding 'Microsoft.Web/sites/hostNameBindings@2023-12-01' = if (hasCustomHostname) {
-  parent: site
-  name: hasCustomHostname ? customHostname : 'none'
-  properties: {
-    siteName: site.name
-    hostNameType: 'Verified'
-    customHostNameDnsRecordType: 'CName'
-  }
-}
+// Eigen domein met en zonder www, elk met een eigen certificaat. Na elkaar, omdat Azure geen twee wijzigingen
+// tegelijk aan dezelfde Web App toelaat.
+var customDomains = hasCustomHostname
+  ? [
+      { hostname: customHostname, dnsRecordType: 'A' }
+      { hostname: 'www.${customHostname}', dnsRecordType: 'CName' }
+    ]
+  : []
 
-resource customHostnameCertificate 'Microsoft.Web/certificates@2023-12-01' = if (hasCustomHostname) {
-  name: '${customHostname}-${appName}'
-  location: location
-  properties: {
-    serverFarmId: planId
-    canonicalName: customHostname
+@batchSize(1)
+module customDomain 'custom-domain.bicep' = [
+  for domain in customDomains: {
+    name: 'domain-${uniqueString(domain.hostname)}'
+    params: {
+      appName: site.name
+      planId: planId
+      location: location
+      hostname: domain.hostname
+      dnsRecordType: domain.dnsRecordType
+    }
   }
-  dependsOn: [
-    customHostnameBinding
-  ]
-}
-
-module customHostnameHttps 'sni-binding.bicep' = if (hasCustomHostname) {
-  name: 'https-${uniqueString(customHostname)}'
-  params: {
-    appName: site.name
-    hostname: customHostname
-    thumbprint: hasCustomHostname ? customHostnameCertificate!.properties.thumbprint : ''
-  }
-}
+]
 
 output appUrl string = 'https://${site.properties.defaultHostName}'

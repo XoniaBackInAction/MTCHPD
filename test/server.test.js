@@ -13,12 +13,12 @@ before(async () => {
 after(() => server.close());
 
 // http.request in plaats van fetch: fetch ruimt "../" in een adres zelf al op.
-function request(path, method = 'GET') {
+function request(path, method = 'GET', headers = {}) {
   return new Promise((resolve, reject) => {
-    const req = http.request({ port, path, method }, (res) => {
+    const req = http.request({ port, path, method, headers }, (res) => {
       let body = '';
       res.on('data', (chunk) => (body += chunk));
-      res.on('end', () => resolve({ status: res.statusCode, type: res.headers['content-type'], body }));
+      res.on('end', () => resolve({ status: res.statusCode, type: res.headers['content-type'], location: res.headers.location, body }));
     });
     req.on('error', reject);
     req.end();
@@ -63,4 +63,21 @@ test('bestanden buiten public zijn niet te openen', async () => {
 test('een kapot adres geeft 400 en andere methoden 405', async () => {
   assert.equal((await request('/%E0%A4%A')).status, 400);
   assert.equal((await request('/', 'POST')).status, 405);
+});
+
+test('www stuurt door naar het hoofdadres, andere adressen niet', async (t) => {
+  process.env.PRIMARY_HOST = 'haakproject.nl';
+  t.after(() => delete process.env.PRIMARY_HOST);
+
+  const www = await request('/style.css?v=1', 'GET', { Host: 'www.haakproject.nl' });
+  assert.equal(www.status, 301);
+  assert.equal(www.location, 'https://haakproject.nl/style.css?v=1');
+
+  assert.equal((await request('/', 'GET', { Host: 'haakproject.nl' })).status, 200);
+  assert.equal((await request('/', 'GET', { Host: 'haakproject.azurewebsites.net' })).status, 200);
+  assert.equal((await request('/healthz', 'GET', { Host: 'www.haakproject.nl' })).status, 200);
+});
+
+test('zonder hoofdadres stuurt www niet door', async () => {
+  assert.equal((await request('/', 'GET', { Host: 'www.haakproject.nl' })).status, 200);
 });

@@ -105,4 +105,8 @@ jobs:
             return 1
           }
           check "$URL"
-          if [ -n "$HOST" ]; then check "https://$HOST"; fi
+          HOST="${HOST#www.}"
+          if [ -n "$HOST" ]; then
+            check "https://$HOST"
+            check "https://www.$HOST"
+          fi

@@ -60,6 +60,7 @@ jobs:
           # West Europe had geen plek voor het plan. De resource group zelf staat wel in West Europe.
           REGION: ${{ vars.AZURE_LOCATION || 'francecentral' }}
         run: |
+          HOST="${HOST#www.}" # www komt er in Bicep bij
           url=$(az deployment group create \
             --resource-group "$RG" \
             --name "site-${GITHUB_RUN_NUMBER}" \
@@ -72,3 +73,19 @@ jobs:
       - name: Show resources
         if: always()
         run: az resource list --resource-group "$RG" --query "[].{naam:name, soort:type, regio:location}" -o table
+
+      # Deze gegevens zijn niet geheim: ze komen in de openbare DNS van het domein te staan.
+      - name: Show DNS records
+        run: |
+          show() { az webapp show --resource-group "$RG" --name "$APP" --query "$1" -o tsv; }
+          ip=$(show inboundIpAddress)
+          id=$(show customDomainVerificationId)
+          host=$(show defaultHostName)
+          {
+            echo "| Type | Naam | Waarde |"
+            echo "|---|---|---|"
+            echo "| A | @ | $ip |"
+            echo "| TXT | asuid | $id |"
+            echo "| CNAME | www | $host. |"
+            echo "| TXT | asuid.www | $id |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"

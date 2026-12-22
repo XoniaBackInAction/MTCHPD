@@ -1,8 +1,9 @@
-// Tweede stap van het eigen domein (zie main.bicep): zet https aan met het certificaat van Azure.
+// Tweede stap van het eigen domein (zie custom-domain.bicep): zet https aan met het certificaat van Azure.
 // Dit is een aparte stap, omdat het certificaat pas gemaakt kan worden als de domeinnaam gekoppeld is.
 
 param appName string
 param hostname string
+param dnsRecordType string
 param thumbprint string
 
 resource site 'Microsoft.Web/sites@2023-12-01' existing = {
@@ -15,7 +16,7 @@ resource binding 'Microsoft.Web/sites/hostNameBindings@2023-12-01' = {
   properties: {
     siteName: appName
     hostNameType: 'Verified'
-    customHostNameDnsRecordType: 'CName'
+    customHostNameDnsRecordType: dnsRecordType
     sslState: 'SniEnabled'
     thumbprint: thumbprint
   }
