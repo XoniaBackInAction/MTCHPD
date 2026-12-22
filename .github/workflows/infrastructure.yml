@@ -57,11 +57,18 @@ jobs:
           SKU: ${{ vars.AZURE_APP_SKU || 'B1' }}
           SHARED_PLAN: ${{ vars.AZURE_SHARED_PLAN_ID }}
           HOST: ${{ vars.CUSTOM_HOSTNAME }}
+          # West Europe had geen plek voor het plan. De resource group zelf staat wel in West Europe.
+          REGION: ${{ vars.AZURE_LOCATION || 'francecentral' }}
         run: |
           url=$(az deployment group create \
             --resource-group "$RG" \
             --name "site-${GITHUB_RUN_NUMBER}" \
             --template-file infra/main.bicep \
-            --parameters appName="$APP" planSku="$SKU" sharedPlanId="$SHARED_PLAN" customHostname="$HOST" \
+            --parameters appName="$APP" location="$REGION" planSku="$SKU" sharedPlanId="$SHARED_PLAN" customHostname="$HOST" \
             --query properties.outputs.appUrl.value -o tsv)
           echo "appUrl=$url" >> "$GITHUB_OUTPUT"
+
+      # Ook na een fout: zo is te zien of er iets half is aangemaakt.
+      - name: Show resources
+        if: always()
+        run: az resource list --resource-group "$RG" --query "[].{naam:name, soort:type, regio:location}" -o table

@@ -26,9 +26,13 @@ param customHostname string = ''
 var ownPlan = empty(sharedPlanId)
 var hasCustomHostname = !empty(customHostname)
 var planId = ownPlan ? plan.id : sharedPlanId
+// In een andere regio dan de resource group krijgt het plan een eigen naam. Een plan kan niet van regio wisselen,
+// dus zo zit een plan van een eerdere poging niet in de weg.
+var region = toLower(replace(location, ' ', ''))
+var planName = region == resourceGroup().location ? 'plan-${appName}' : 'plan-${appName}-${region}'
 
 resource plan 'Microsoft.Web/serverfarms@2023-12-01' = if (ownPlan) {
-  name: 'plan-${appName}'
+  name: planName
   location: location
   kind: 'linux'
   sku: {
