@@ -44,17 +44,24 @@ Is de naam `haakproject` al bezet in Azure, dan mislukt stap 5. Kies dan een and
 |---|---|
 | `AZURE_APP_SKU` | `F1` om eerst gratis te proberen, zonder eigen domein. Leeg betekent `B1` |
 | `AZURE_LOCATION` | Een andere Azure-regio, zoals `northeurope`. Leeg betekent `francecentral`, omdat West Europe geen plek had (*No available instances*). Wijzig dit niet meer als de site eenmaal draait |
-| `CUSTOM_HOSTNAME` | `www.haakproject.nl`, zodra het domein bij TransIP is ingesteld |
+| `CUSTOM_HOSTNAME` | `haakproject.nl` (zonder www), zodra het domein bij TransIP is ingesteld |
 | `AZURE_SHARED_PLAN_ID` | Alleen om het App Service-plan van een andere site te delen. Zie de uitleg in `infra/bootstrap.sh` |
 
 ### Eigen domein
 
-Eerst de records bij TransIP, dan `CUSTOM_HOSTNAME` in GitHub, dan **Deploy infrastructure to Azure** opnieuw starten.
+`haakproject.nl` is het hoofdadres; `www.haakproject.nl` stuurt daarnaar door. De workflow koppelt beide en regelt de gratis https-certificaten.
 
-| Type | Naam | Waarde |
-|---|---|---|
-| CNAME | `www` | `<AZURE_WEBAPP_NAME>.azurewebsites.net.` (met een punt erachter) |
-| TXT | `asuid.www` | De *Custom Domain Verification ID* (Azure-portal > de Web App > Custom domains) |
+1. Zet deze records bij TransIP. De ingevulde waarden staan in de samenvatting van **Deploy infrastructure to Azure**.
 
-`haakproject.nl` zonder `www` koppel je één keer met de hand in de Azure-portal, met een A-record en een TXT-record `asuid`.
-Laat de MX-records staan. Heeft een MX-record de waarde `@`, dan kan e-mail uitvallen als je het A-record wijzigt.
+   | Type | Naam | Waarde |
+   |---|---|---|
+   | A | `@` | Het IP-adres van de Web App |
+   | TXT | `asuid` | De *Custom Domain Verification ID* |
+   | CNAME | `www` | `<AZURE_WEBAPP_NAME>.azurewebsites.net.` (met een punt erachter) |
+   | TXT | `asuid.www` | Dezelfde *Custom Domain Verification ID* |
+
+   - Vervang de bestaande A- en www-records en verwijder AAAA-records van `@` en `www`. Anders komt een deel van de bezoekers op de oude pagina.
+   - Laat de MX-records staan. Heeft een MX-record de waarde `@`, dan kan e-mail uitvallen als je het A-record wijzigt.
+   - Staat er een CAA-record, voeg dan `0 issue "digicert.com"` toe. Anders krijgt de site geen certificaat.
+2. Wacht tot de records overal bekend zijn. Dat kan zo lang duren als de TTL van de oude records.
+3. Zet `CUSTOM_HOSTNAME` op `haakproject.nl` in GitHub en start **Deploy infrastructure to Azure** opnieuw.
