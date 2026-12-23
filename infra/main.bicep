@@ -61,7 +61,7 @@ resource site 'Microsoft.Web/sites@2023-12-01' = {
       appSettings: [
         // De workflow levert een compleet pakket aan; op de server hoeft niets gebouwd te worden.
         { name: 'SCM_DO_BUILD_DURING_DEPLOYMENT', value: 'false' }
-        // Hoofdadres: server.js stuurt www hiernaar door.
+        // Domein zonder www: server.js stuurt het door naar www.
         { name: 'PRIMARY_HOST', value: customHostname }
       ]
     }
