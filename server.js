@@ -36,12 +36,13 @@ const server = http.createServer((req, res) => {
   // Controleadres voor Azure (App Service > Health check).
   if (pathname === '/healthz') return sendText(res, 200, 'ok');
 
-  // www doorsturen naar het hoofdadres.
-  const primary = process.env.PRIMARY_HOST;
+  // Het adres zonder www doorsturen naar www, het hoofdadres. PRIMARY_HOST is het domein zonder www.
+  // no-cache: anders onthouden browsers dit, ook als het hoofdadres later verandert.
+  const domain = process.env.PRIMARY_HOST;
   const host = (req.headers.host || '').split(':')[0].toLowerCase();
-  if (primary && host === `www.${primary}`) {
+  if (domain && host === domain) {
     const target = req.url.startsWith('/') ? req.url : '/';
-    res.writeHead(301, { Location: `https://${primary}${target}` });
+    res.writeHead(301, { Location: `https://www.${domain}${target}`, 'Cache-Control': 'no-cache' });
     return res.end();
   }
 

@@ -65,19 +65,19 @@ test('een kapot adres geeft 400 en andere methoden 405', async () => {
   assert.equal((await request('/', 'POST')).status, 405);
 });
 
-test('www stuurt door naar het hoofdadres, andere adressen niet', async (t) => {
+test('het adres zonder www stuurt door naar www, andere adressen niet', async (t) => {
   process.env.PRIMARY_HOST = 'haakproject.nl';
   t.after(() => delete process.env.PRIMARY_HOST);
 
-  const www = await request('/style.css?v=1', 'GET', { Host: 'www.haakproject.nl' });
-  assert.equal(www.status, 301);
-  assert.equal(www.location, 'https://haakproject.nl/style.css?v=1');
+  const bare = await request('/style.css?v=1', 'GET', { Host: 'haakproject.nl' });
+  assert.equal(bare.status, 301);
+  assert.equal(bare.location, 'https://www.haakproject.nl/style.css?v=1');
 
-  assert.equal((await request('/', 'GET', { Host: 'haakproject.nl' })).status, 200);
+  assert.equal((await request('/', 'GET', { Host: 'www.haakproject.nl' })).status, 200);
   assert.equal((await request('/', 'GET', { Host: 'haakproject.azurewebsites.net' })).status, 200);
-  assert.equal((await request('/healthz', 'GET', { Host: 'www.haakproject.nl' })).status, 200);
+  assert.equal((await request('/healthz', 'GET', { Host: 'haakproject.nl' })).status, 200);
 });
 
-test('zonder hoofdadres stuurt www niet door', async () => {
-  assert.equal((await request('/', 'GET', { Host: 'www.haakproject.nl' })).status, 200);
+test('zonder ingesteld domein wordt er niet doorgestuurd', async () => {
+  assert.equal((await request('/', 'GET', { Host: 'haakproject.nl' })).status, 200);
 });

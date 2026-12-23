@@ -1,6 +1,6 @@
 # HaakProject
 
-Homepage voor [haakproject.nl](https://haakproject.nl). Dit is een tijdelijke pagina van gewone HTML en CSS.
+Homepage voor [www.haakproject.nl](https://www.haakproject.nl). Dit is een tijdelijke pagina van gewone HTML en CSS.
 De patroongenerator zelf zit hier nog niet in.
 
 - `public/`: de homepage (tekst in `index.html`, kleuren en indeling in `style.css`)
@@ -49,7 +49,7 @@ Is de naam `haakproject` al bezet in Azure, dan mislukt stap 5. Kies dan een and
 
 ### Eigen domein
 
-`haakproject.nl` is het hoofdadres; `www.haakproject.nl` stuurt daarnaar door. De workflow koppelt beide en regelt de gratis https-certificaten.
+`www.haakproject.nl` is het hoofdadres; `haakproject.nl` stuurt daarnaar door. De workflow koppelt beide en regelt de gratis https-certificaten.
 
 1. Zet deze records bij TransIP. De ingevulde waarden staan in de samenvatting van **Deploy infrastructure to Azure**.
 
