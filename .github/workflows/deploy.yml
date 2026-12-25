@@ -21,12 +21,19 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      # Installeert de testtool (Vitest). Die gaat niet mee in het pakket voor Azure.
+      # Installeert React, Vite en de testtool. Die gaan niet mee in het pakket voor Azure.
       - run: npm ci
+      # Faalt een test, dan stopt de workflow hier en gaat er niets online.
       - run: npm test
 
+      # Vite maakt van de code in src/ de bestanden in dist/ die een browser leest.
+      - name: Build site
+        run: npm run build
+
       - name: Build package
-        run: zip -qr site.zip server.js package.json public
+        run: |
+          test -f dist/index.html || { echo "::error::dist/index.html ontbreekt na de build"; exit 1; }
+          zip -qr site.zip server.js package.json dist
 
       - name: Save tested package
         uses: actions/upload-artifact@v4
@@ -107,6 +114,8 @@ jobs:
             return 1
           }
           check "$URL"
+          # De homepage moet de React-site zijn, niet een oude versie.
+          curl --max-time 15 -fsS "$URL/" | grep -q '<div id="root">' || { echo "::error::De homepage op $URL is niet de nieuwe React-site"; exit 1; }
           HOST="${HOST#www.}"
           if [ -n "$HOST" ]; then
             check "https://$HOST"
