@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      # Installeert de testtool (Vitest). Die gaat niet mee in het pakket voor Azure.
+      - run: npm ci
       - run: npm test
 
       - name: Build package
