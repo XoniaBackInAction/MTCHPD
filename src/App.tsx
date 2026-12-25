@@ -1,0 +1,62 @@
+// De homepage, nagebouwd uit de oude public/index.html. Tekst en opmaak zijn gelijk gebleven.
+export default function App() {
+  return (
+    <>
+      <header className="balk">
+        <span className="naam">HaakProject</span>
+        <span className="status">In de maak</span>
+      </header>
+
+      <main>
+        <section className="opening">
+          <div className="tekst">
+            <h1>Van eigen ontwerp naar eerste steek</h1>
+            <p className="intro">
+              Heb je een plaatje dat je wilt haken? HaakProject gaat kijken of het geschikt is en maakt er dan een
+              haakpatroon van.
+            </p>
+            <p className="nog-niet">De site wordt nu gebouwd. Je kunt hier nog geen patroon maken.</p>
+          </div>
+          <figure className="lap">
+            <div
+              className="steken"
+              role="img"
+              aria-label="Voorbeeld van een haakwerk met een bloemmotief in vier kleuren. Eén motief is omlijnd, eromheen wordt het herhaald."
+            >
+              <div className="motief"></div>
+            </div>
+            <figcaption>Voorbeeld: één motief van 14 × 14 steken in 4 kleuren, steeds herhaald.</figcaption>
+          </figure>
+        </section>
+
+        <section className="uitleg">
+          <div>
+            <h2>Dit krijg je straks</h2>
+            <ul>
+              <li>Een patroon van maximaal 30 × 30 steken, in maximaal 4 kleuren</li>
+              <li>Advies over garen en haaknaald</li>
+              <li>Een schatting van hoeveel garen je nodig hebt</li>
+            </ul>
+          </div>
+          <div>
+            <h2>Dit doe je zelf</h2>
+            <ul>
+              <li>Je herhaalt het patroon tot je werk zo groot is als je wilt</li>
+              <li>
+                Je haakt er zelf een rand omheen. Onze tip: een enveloprand, daarin verdwijnen de losse draadjes aan de
+                zijkant. Het garen voor de rand zit niet in de schatting.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="geschikt">
+          <h2>Niet elk plaatje is geschikt om te haken</h2>
+          <p>Is dat van jou het niet, dan maken we geen patroon en vertellen we je waarom.</p>
+        </section>
+      </main>
+
+      <footer>HaakProject.nl</footer>
+    </>
+  );
+}

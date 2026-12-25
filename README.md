@@ -8,8 +8,10 @@ De patroongenerator zelf zit hier nog niet in.
 - `infra/`: wat er in Azure nodig is
 - `.github/workflows/`: de twee workflows die alles online zetten
 
-Zelf bekijken: open `public/index.html` in je browser, of draai `npm start` en ga naar `http://localhost:3000`.
-Testen: `npm install` (eenmalig), daarna `npm test`. De tests draaien met [Vitest](https://vitest.dev) en staan in `test/`.
+Zelf bekijken: `npm install` (eenmalig), daarna `npm run dev` en open het adres dat verschijnt. Wijzigingen zie je meteen in de browser.
+De nieuwe homepage is een React-app (Vite, TypeScript) in `src/`; `npm run build` zet hem klaar in `dist/`.
+Tot F0-3 geeft `server.js` nog de oude pagina in `public/` door (`npm start`, `http://localhost:3000`).
+Testen: `npm test`. De tests draaien met [Vitest](https://vitest.dev) en staan in `test/`.
 
 ## Online zetten
 
