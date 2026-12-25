@@ -114,8 +114,13 @@ jobs:
             return 1
           }
           check "$URL"
-          # De homepage moet de React-site zijn, niet een oude versie.
-          curl --max-time 15 -fsS "$URL/" | grep -q '<div id="root">' || { echo "::error::De homepage op $URL is niet de nieuwe React-site"; exit 1; }
+          # De homepage moet de React-site zijn. Vlak na de deploy antwoordt soms nog even de oude versie,
+          # daarom net als bij /healthz een paar keer proberen.
+          for i in $(seq 1 20); do
+            if curl --max-time 15 -fsS "$URL/" | grep -q '<div id="root">'; then echo "Nieuwe site staat online: $URL"; break; fi
+            if [ "$i" = 20 ]; then echo "::error::De homepage op $URL is na 20 pogingen nog niet de nieuwe React-site"; exit 1; fi
+            sleep 15
+          done
           HOST="${HOST#www.}"
           if [ -n "$HOST" ]; then
             check "https://$HOST"
