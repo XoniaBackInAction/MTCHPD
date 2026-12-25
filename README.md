@@ -20,7 +20,7 @@ Er zijn twee workflows, die je allebei zelf start bij **Actions**. Een wijziging
 | Workflow | Wanneer | Wat |
 |---|---|---|
 | **Deploy infrastructure to Azure** | De eerste keer, en na een wijziging in `infra/` of de variabelen | Maakt het App Service-plan en de Web App |
-| **Deploy application to Azure** | Na een wijziging aan de website | Test de site, zet hem online en controleert of hij werkt |
+| **Deploy application to Azure** | Na een wijziging aan de website | Test de site, bouwt hem (`npm run build`), zet hem online en controleert of hij werkt. Faalt een test, dan gaat er niets online |
 
 ### Eén keer instellen
 
