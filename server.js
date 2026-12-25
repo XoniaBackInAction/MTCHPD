@@ -1,13 +1,14 @@
-// Kleine webserver zonder extra pakketten: geeft de bestanden uit public/ door.
+// Kleine webserver zonder extra pakketten: geeft de gebouwde site uit dist/ door (npm run build).
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PUBLIC = path.join(__dirname, 'public');
+const SITE = path.join(__dirname, 'dist');
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
@@ -46,10 +47,10 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  // Alleen bekende bestandstypen binnen public/ worden doorgegeven.
-  const file = path.join(PUBLIC, pathname === '/' ? 'index.html' : pathname);
+  // Alleen bekende bestandstypen binnen dist/ worden doorgegeven.
+  const file = path.join(SITE, pathname === '/' ? 'index.html' : pathname);
   const type = TYPES[path.extname(file)];
-  if (!type || !file.startsWith(PUBLIC + path.sep) || file.includes('\0')) {
+  if (!type || !file.startsWith(SITE + path.sep) || file.includes('\0')) {
     return sendText(res, 404, 'Pagina niet gevonden');
   }
 
