@@ -9,7 +9,7 @@ De patroongenerator zelf zit hier nog niet in.
 - `.github/workflows/`: de twee workflows die alles online zetten
 
 Zelf bekijken: open `public/index.html` in je browser, of draai `npm start` en ga naar `http://localhost:3000`.
-Testen: `npm test`.
+Testen: `npm install` (eenmalig), daarna `npm test`. De tests draaien met [Vitest](https://vitest.dev) en staan in `test/`.
 
 ## Online zetten
 
