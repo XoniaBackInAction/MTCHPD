@@ -24,23 +24,29 @@ function request(path, method = 'GET', headers = {}) {
   });
 }
 
-test('de homepage opent', async () => {
+test('de homepage opent en laadt de React-app', async () => {
   const res = await request('/');
   expect(res.status).toBe(200);
   expect(res.type).toMatch(/text\/html/);
-  expect(res.body).toMatch(/Van eigen ontwerp naar eerste steek/);
+  expect(res.body).toMatch(/van eigen ontwerp naar eerste steek/i);
+  expect(res.body).toContain('<div id="root">');
 });
 
-test('elk bestand waar de homepage en de CSS naar verwijzen bestaat', async () => {
+test('elk bestand waar de homepage en de CSS naar verwijzen bestaat, met het juiste type', async () => {
   const html = (await request('/')).body;
-  const css = (await request('/style.css')).body;
-  const files = [
-    ...[...html.matchAll(/(?:href|src)="([^":#]+)"/g)].map((m) => m[1]),
-    ...[...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]),
-  ];
-  expect(files.length).toBeGreaterThanOrEqual(4);
+  const htmlFiles = [...html.matchAll(/(?:href|src)="([^":#]+)"/g)].map((m) => m[1]);
+  const cssFiles = htmlFiles.filter((f) => f.endsWith('.css'));
+  expect(cssFiles.length).toBe(1);
+  const css = (await request(cssFiles[0])).body;
+  const files = [...htmlFiles, ...[...css.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1]).filter((f) => !f.startsWith('data:'))];
+  expect(files.some((f) => f.endsWith('.js'))).toBe(true);
+  expect(files.length).toBeGreaterThanOrEqual(5);
+  const types = { '.js': /javascript/, '.css': /text\/css/, '.svg': /image\/svg\+xml/, '.woff2': /font\/woff2/ };
   for (const file of files) {
-    expect((await request(`/${file}`)).status, file).toBe(200);
+    const res = await request(file.startsWith('/') ? file : `/${file}`);
+    expect(res.status, file).toBe(200);
+    const ext = file.slice(file.lastIndexOf('.'));
+    expect(res.type, file).toMatch(types[ext]);
   }
 });
 
@@ -53,8 +59,8 @@ test('een onbekende pagina geeft 404', async () => {
   expect((await request('/bestaat-niet.html')).status).toBe(404);
 });
 
-test('bestanden buiten public zijn niet te openen', async () => {
-  for (const path of ['/../README.md', '/../package.json', '/%2e%2e/test/x.txt', '/..%2fserver.js']) {
+test('bestanden buiten de gebouwde site zijn niet te openen', async () => {
+  for (const path of ['/../README.md', '/../package.json', '/%2e%2e/test/x.txt', '/..%2fserver.js', '/../src/App.tsx', '/../public/index.html']) {
     expect((await request(path)).status, path).toBe(404);
   }
 });
