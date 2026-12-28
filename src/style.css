@@ -126,8 +126,10 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 .maker > .klein { margin-top: 0.6rem; font-size: 1rem; }
 .maker > .melding { margin-top: 1rem; font-weight: 650; color: var(--framboos); }
 .gekozen { margin-top: 2rem; }
-.gekozen img { display: block; max-width: 100%; max-height: 32rem; border-radius: 0.3rem; }
-.gekozen figcaption { margin-top: 0.75rem; }
+.lijst { position: relative; display: inline-block; vertical-align: top; overflow: hidden; border-radius: 0.3rem; }
+.kader { position: absolute; border: 4px solid var(--oker); box-shadow: 0 0 0 200vmax rgb(230 239 237 / 0.6); }
+.gekozen img { display: block; max-width: 100%; max-height: 32rem; }
+.gekozen figcaption { margin-top: 0.75rem; max-width: 38rem; }
 
 .uitleg {
   display: grid;

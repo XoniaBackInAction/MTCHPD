@@ -2,14 +2,21 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import App from '../src/App';
+import { leesBestand } from '../src/leesBestand';
+import { STER, teken, vakplaatje } from './patronen';
+
+// Alleen een echte browser kan een bestand openen. Hier zegt de naam wat erin staat.
+vi.mock('../src/leesBestand', () => ({ leesBestand: vi.fn() }));
+const STOF = vakplaatje(STER, { '#': [20, 20, 20], '.': [255, 255, 255] }, 5);
+const EFFEN = teken(60, 60, () => [90, 90, 90], 1);
 
 // jsdom kan geen adres voor een bestand maken; de browser wel. Hier is het adres "blob:" plus de bestandsnaam.
 beforeEach(() => {
   URL.createObjectURL = vi.fn((bestand) => `blob:${(bestand as File).name}`);
   URL.revokeObjectURL = vi.fn();
-  // Ook het openen van een plaatje doet alleen de browser. Hier mislukt het als de naam met "kapot" begint.
-  HTMLImageElement.prototype.decode = vi.fn(async function (this: HTMLImageElement) {
-    if (this.src.startsWith('blob:kapot')) throw new Error('kapot plaatje');
+  vi.mocked(leesBestand).mockImplementation(async (bestand) => {
+    const { name } = bestand as File;
+    return name.startsWith('kapot') ? null : name.startsWith('effen') ? EFFEN : STOF;
   });
 });
 
@@ -61,7 +68,22 @@ test('na het kiezen staat het plaatje op de pagina', async () => {
   render(<App />);
   kies(png('stof.png'));
   expect((await gekozen()).src).toBe('blob:stof.png');
-  expect(screen.getByText('Dit is je plaatje. Het herkennen van de herhaling komt binnenkort.')).toBeTruthy();
+});
+
+test('de site zoekt het stuk dat zich herhaalt en zet er een kader omheen', async () => {
+  const { container } = render(<App />);
+  kies(png('stof.png'));
+  expect(await screen.findByText(/Het stuk in het kader herhaalt zich. De motieven staan recht boven elkaar/)).toBeTruthy();
+  const kader = container.querySelector<HTMLElement>('.kader')!;
+  expect(Math.round(parseFloat(kader.style.left))).toBe(33);
+  expect(Math.round(parseFloat(kader.style.width))).toBe(33);
+});
+
+test('zonder herhaling komt er een melding en geen kader', async () => {
+  const { container } = render(<App />);
+  kies(png('effen.png'));
+  expect((await screen.findByRole('alert')).textContent).toMatch(/geen stuk dat zich herhaalt/);
+  expect(container.querySelector('.kader')).toBeNull();
 });
 
 test('een tweede keuze vervangt het eerste plaatje en ruimt het op', async () => {
@@ -75,7 +97,7 @@ test('een tweede keuze vervangt het eerste plaatje en ruimt het op', async () =>
 
 test('kies je snel achter elkaar, dan telt de laatste keuze', async () => {
   let klaar = () => {};
-  vi.mocked(HTMLImageElement.prototype.decode).mockImplementationOnce(() => new Promise((ok) => (klaar = ok)));
+  vi.mocked(leesBestand).mockImplementationOnce(() => new Promise((ok) => (klaar = () => ok(STOF))));
   render(<App />);
   kies(png('traag.png'));
   kies(png('snel.png'));
