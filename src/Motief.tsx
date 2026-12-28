@@ -1,0 +1,60 @@
+import { useState } from 'react';
+import { KLEURLETTERS, PALET, type Paletkleur } from './domein/kleuren';
+import type { Uitkomst, Variant } from './domein/lezen';
+import Voorbeeld from './Voorbeeld';
+
+const gebruikt = (variant: Variant) => new Set(variant.vakjes.flat());
+
+/** Het motief in steken: de breedte kiezen, de kleuren kiezen en het voorbeeld bekijken. */
+export default function Motief({ uitkomst }: Readonly<{ uitkomst: Uitkomst }>) {
+  const [nummer, setNummer] = useState(0);
+  const [kleuren, setKleuren] = useState(uitkomst.kleuren);
+  const variant = uitkomst.varianten[nummer]!;
+
+  /** Had een andere letter deze kleur al, dan ruilen ze. Zo blijven alle letters verschillend. */
+  function kiesKleur(letter: number, kleur: Paletkleur) {
+    setKleuren(kleuren.map((k, i) => (i === letter ? kleur : k === kleur ? kleuren[letter]! : k)));
+  }
+
+  return (
+    <section className="stap">
+      <h3>Je motief in steken</h3>
+      <div className="naast">
+        <figure>
+          <Voorbeeld vakjes={variant.vakjes} verspringt={uitkomst.verspringt} kleuren={kleuren} />
+          <figcaption>
+            Eén motief is {variant.steken} steken breed en {variant.rijen} rijen hoog. Hier staat het 4 bij 4.
+          </figcaption>
+        </figure>
+        <div className="keuzes">
+          <fieldset>
+            <legend>Hoe breed wordt één motief?</legend>
+            {uitkomst.varianten.map((v, i) => (
+              <label key={v.steken}>
+                <input type="radio" name="breedte" checked={i === nummer} onChange={() => setNummer(i)} />
+                <span>
+                  {v.steken} steken{v.precies ? ', precies zoals de vakjes in je plaatje' : v.steken === 44 ? ', fijner' : ''}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>Welke kleuren?</legend>
+            {kleuren.map(
+              (kleur, k) =>
+                gebruikt(variant).has(k) && (
+                  <label key={k}>
+                    <strong>{KLEURLETTERS[k]}</strong>
+                    <span className="staal" style={{ background: kleur.code }} />
+                    <select aria-label={`Kleur ${KLEURLETTERS[k]}`} value={kleur.naam} onChange={(e) => kiesKleur(k, PALET.find((p) => p.naam === e.target.value)!)}>
+                      {PALET.map((p) => <option key={p.naam}>{p.naam}</option>)}
+                    </select>
+                  </label>
+                ),
+            )}
+          </fieldset>
+        </div>
+      </div>
+    </section>
+  );
+}

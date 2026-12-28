@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { leesBestand } from './leesBestand';
+import Motief from './Motief';
 import { reken } from './rekenen';
 import type { Uitkomst } from './domein/lezen';
 
@@ -101,7 +102,7 @@ export default function Patroonmaker() {
             )}
           </div>
           <figcaption role="status">
-            {plaatje.stand === 'zoeken' && 'We zoeken het stuk dat zich herhaalt.'}
+            {plaatje.stand === 'zoeken' && 'We zoeken het stuk dat zich herhaalt. Dat duurt een paar tellen.'}
             {plaatje.stand === 'gevonden' &&
               `Het stuk in het kader herhaalt zich. ${
                 plaatje.uitkomst!.verspringt ? 'Elke laag ligt een half motief opzij.' : 'De motieven staan recht boven elkaar.'
@@ -111,6 +112,7 @@ export default function Patroonmaker() {
       )}
       {plaatje?.stand === 'geen' && <p className="melding" role="alert">{GEEN_HERHALING}</p>}
       {plaatje?.stand === 'mislukt' && <p className="melding" role="alert">{REKENEN_MISLUKT}</p>}
+      {plaatje?.uitkomst && <Motief key={plaatje.adres} uitkomst={plaatje.uitkomst} />}
     </section>
   );
 }

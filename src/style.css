@@ -131,6 +131,20 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 .gekozen img { display: block; max-width: 100%; max-height: 32rem; }
 .gekozen figcaption { margin-top: 0.75rem; max-width: 38rem; }
 
+.stap { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.stap h3 { font-size: clamp(1.35rem, 2.2vw, 1.7rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.naast { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 22rem); gap: clamp(1.5rem, 4vw, 3.5rem); margin-top: 1.25rem; }
+.naast figcaption { margin-top: 0.75rem; }
+.voorbeeld { display: block; width: 100%; max-height: 44rem; border: 1px solid #b9cbc8; background: var(--lucht); }
+.keuzes { display: grid; gap: 1.75rem; align-content: start; }
+.keuzes fieldset { display: grid; gap: 0.6rem; padding: 0; border: 0; }
+.keuzes legend { margin-bottom: 0.6rem; padding: 0; font-weight: 700; }
+.keuzes label { display: flex; gap: 0.75rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
+.keuzes input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--petrol); }
+.staal { flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid #6d8482; border-radius: 0.3rem; }
+.keuzes select { flex: 1; min-width: 0; padding: 0.5rem 0.6rem; border: 2px solid #b9cbc8; border-radius: 0.3rem; background: #fff; color: inherit; font: inherit; }
+.keuzes :is(input, select):focus-visible { outline: 3px solid var(--oker); outline-offset: 2px; }
+
 .uitleg {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -151,7 +165,7 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 footer { padding: 1.5rem var(--marge); font-size: 1rem; }
 
 @media (max-width: 760px) {
-  .opening, .uitleg, .soorten { grid-template-columns: 1fr; }
+  .opening, .uitleg, .soorten, .naast { grid-template-columns: 1fr; }
   .opening { padding-right: 0; }
   .tekst { padding-right: var(--marge); }
   .lap { margin-left: calc(var(--marge) * -1); }
