@@ -1,4 +1,6 @@
-// De homepage, nagebouwd uit de oude public/index.html. Tekst en opmaak zijn gelijk gebleven.
+import Patroonmaker from './Patroonmaker';
+
+// De homepage: de opening, de patroonmaker en de uitleg over wat de site wel en niet doet.
 export default function App() {
   return (
     <>
@@ -28,6 +30,8 @@ export default function App() {
             <figcaption>Voorbeeld: één motief van 14 × 14 steken in 4 kleuren, steeds herhaald.</figcaption>
           </figure>
         </section>
+
+        <Patroonmaker />
 
         <section className="uitleg">
           <div>
