@@ -126,6 +126,36 @@ test('bij het kiezen gaat er niets naar de server', async () => {
   expect(XMLHttpRequest).not.toHaveBeenCalled();
 });
 
+const kleur = (letter: string) => screen.getByLabelText<HTMLSelectElement>(`Kleur ${letter}`);
+const vulling = (container: HTMLElement) => [...container.querySelectorAll('.voorbeeld path')].map((p) => p.getAttribute('fill'));
+
+test('het motief staat 4 bij 4 op de pagina, precies zoals de vakjes in het plaatje', async () => {
+  const { container } = render(<App />);
+  kies(png('stof.png'));
+  expect(await screen.findByText(/Eén motief is 16 steken breed en 16 rijen hoog/)).toBeTruthy();
+  expect(container.querySelectorAll('.voorbeeld use')).toHaveLength(16);
+  fireEvent.click(screen.getByRole('radio', { name: '30 steken' }));
+  expect(screen.getByText(/Eén motief is 30 steken breed en 30 rijen hoog/)).toBeTruthy();
+});
+
+test('een andere kleur kiezen past het voorbeeld aan', async () => {
+  const { container } = render(<App />);
+  kies(png('stof.png'));
+  await screen.findByText(/Eén motief is/);
+  expect([kleur('A').value, kleur('B').value].sort()).toEqual(['wit', 'zwart']);
+  fireEvent.change(kleur('A'), { target: { value: 'mint' } });
+  expect(vulling(container)[0]).toBe('#A8E6CF');
+});
+
+test('kies je een kleur die al gebruikt wordt, dan ruilen de letters', async () => {
+  render(<App />);
+  kies(png('stof.png'));
+  await screen.findByText(/Eén motief is/);
+  const [a, b] = [kleur('A').value, kleur('B').value];
+  fireEvent.change(kleur('A'), { target: { value: b } });
+  expect([kleur('A').value, kleur('B').value]).toEqual([b, a]);
+});
+
 const metGrootte = (naam: string, bytes: number) => Object.defineProperty(png(naam), 'size', { value: bytes });
 const NIET_TE_OPENEN = 'Dit bestand kunnen we niet openen. Kies een JPG, PNG of WebP.';
 const TE_GROOT = 'Dit plaatje is te groot. Kies er een van maximaal 10 MB.';

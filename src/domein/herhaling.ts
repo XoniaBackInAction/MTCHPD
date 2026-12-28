@@ -13,7 +13,7 @@ export type Herhaling = Readonly<{
 
 // Losse figuren en foto's blijven hier in de proeven onder, naadloze patronen erboven.
 const DREMPEL = 0.8;
-const WERKMAAT = 400;
+const WERKMAAT = 260;
 
 /** Zoekt het rapport door het plaatje met een verschoven kopie van zichzelf te vergelijken. Geen herhaling: null. */
 export function vindHerhaling(plaatje: Beeld): Herhaling | null {
