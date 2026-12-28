@@ -8,6 +8,12 @@ import { STER, teken, vakplaatje } from './patronen';
 // Alleen een echte browser kan een bestand openen. Hier zegt de naam wat erin staat.
 vi.mock('../src/leesBestand', () => ({ leesBestand: vi.fn() }));
 const STOF = vakplaatje(STER, { '#': [20, 20, 20], '.': [255, 255, 255] }, 5);
+// Vier kleuren in elke rij.
+const BONT = vakplaatje(
+  STER.map((rij) => rij.replace(/^../, 'ab')),
+  { '#': [20, 20, 20], '.': [255, 255, 255], a: [255, 26, 26], b: [31, 31, 204] },
+  5,
+);
 const EFFEN = teken(60, 60, () => [90, 90, 90], 1);
 
 // jsdom kan geen adres voor een bestand maken; de browser wel. Hier is het adres "blob:" plus de bestandsnaam.
@@ -16,7 +22,7 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn();
   vi.mocked(leesBestand).mockImplementation(async (bestand) => {
     const { name } = bestand as File;
-    return name.startsWith('kapot') ? null : name.startsWith('effen') ? EFFEN : STOF;
+    return name.startsWith('kapot') ? null : name.startsWith('effen') ? EFFEN : name.startsWith('bont') ? BONT : STOF;
   });
 });
 
@@ -154,6 +160,20 @@ test('kies je een kleur die al gebruikt wordt, dan ruilen de letters', async () 
   const [a, b] = [kleur('A').value, kleur('B').value];
   fireEvent.change(kleur('A'), { target: { value: b } });
   expect([kleur('A').value, kleur('B').value]).toEqual([b, a]);
+});
+
+test('een geschikt motief krijgt een goedkeuring', async () => {
+  render(<App />);
+  kies(png('stof.png'));
+  expect(await screen.findByText('Dit motief is geschikt om te haken.')).toBeTruthy();
+});
+
+test('een ongeschikt plaatje wordt afgekeurd met de reden', async () => {
+  render(<App />);
+  kies(png('bont.png'));
+  const melding = await screen.findByRole('alert');
+  expect(melding.textContent).toMatch(/niet geschikt, dus we maken er geen patroon van/);
+  expect(melding.textContent).toMatch(/met 4 kleuren. Meer dan 3 kleuren in een rij is niet goed te haken/);
 });
 
 const metGrootte = (naam: string, bytes: number) => Object.defineProperty(png(naam), 'size', { value: bytes });
