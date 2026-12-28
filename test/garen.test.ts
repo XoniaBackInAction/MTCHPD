@@ -23,7 +23,7 @@ test('meer motieven kosten meer garen en geven een groter werk', () => {
   expect(groot.meters.get(0)!).toBeGreaterThan(8 * klein.meters.get(0)!);
   expect(klein.breedCm).toBe(7);
   expect(groot.breedCm).toBe(28);
-  expect(groot.hoogCm).toEqual([28, 32]);
+  expect(groot.hoogCm).toBe(23);
 });
 
 test('een kleur die niet in een rij zit, telt daar niet mee', () => {

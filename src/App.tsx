@@ -53,11 +53,6 @@ export default function App() {
             </ul>
           </div>
         </section>
-
-        <section className="geschikt">
-          <h2>Niet elk plaatje is geschikt om te haken</h2>
-          <p>Is dat van jou het niet, dan maken we geen patroon en vertellen we je waarom.</p>
-        </section>
       </main>
 
       <footer>HaakProject.nl</footer>

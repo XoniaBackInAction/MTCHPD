@@ -180,12 +180,19 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 .uitleg li { padding-left: 2rem; background: url("./assets/favicon.svg") 0 0.35em / 1.1rem no-repeat; }
 .uitleg li + li { margin-top: 0.9rem; }
 
-.geschikt {
-  padding: clamp(2.5rem, 6vw, 5rem) var(--marge);
-  background: var(--petrol);
-  color: #fff;
-}
-.geschikt p { margin-top: 0.9rem; max-width: 38rem; font-size: 1.2rem; }
+a { color: var(--petrol); font-weight: 600; text-underline-offset: 0.15em; }
+a:focus-visible { outline: 3px solid var(--oker); outline-offset: 2px; }
+.balk a { text-decoration: none; }
+
+.geschikt { padding: clamp(1rem, 3vw, 2.5rem) var(--marge) clamp(3rem, 6vw, 5rem); }
+.geschikt h1 { font-size: clamp(2.2rem, 4.5vw, 3.5rem); }
+.geschikt h2 { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.geschikt h3 { margin-top: 2rem; font-size: 1.35rem; font-weight: 700; }
+.geschikt p { margin-top: 0.9rem; max-width: 38rem; }
+.geschikt em { margin-left: 0.6rem; padding: 0.1rem 0.6rem; border-radius: 0.3rem; background: #fff; font-size: 1rem; font-style: normal; font-weight: 600; letter-spacing: 0; vertical-align: middle; }
+.plaatjes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem; max-width: 68rem; margin-top: 1rem; }
+.plaatjes img { display: block; width: 100%; height: auto; }
+.plaatjes figcaption { margin-top: 0.6rem; }
 
 footer { padding: 1.5rem var(--marge); font-size: 1rem; }
 

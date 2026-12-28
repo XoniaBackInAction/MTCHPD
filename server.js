@@ -12,6 +12,7 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
+  '.webp': 'image/webp',
 };
 
 function sendText(res, status, text) {
@@ -83,7 +84,8 @@ const server = http.createServer((req, res) => {
   }
 
   // Alleen bekende bestandstypen binnen dist/ worden doorgegeven.
-  const file = path.join(SITE, pathname === '/' ? 'index.html' : pathname);
+  // Een adres zonder punt is een pagina: /geschikt is geschikt.html.
+  const file = path.join(SITE, pathname === '/' ? 'index.html' : /^\/[a-z-]+$/.test(pathname) ? `${pathname}.html` : pathname);
   const type = TYPES[path.extname(file)];
   if (!type || !file.startsWith(SITE + path.sep) || file.includes('\0')) {
     return sendText(res, 404, 'Pagina niet gevonden');
