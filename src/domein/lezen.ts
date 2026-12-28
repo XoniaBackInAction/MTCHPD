@@ -5,6 +5,7 @@ import { kiesPaletkleuren, nummerKleuren, zoekKleuren } from './kleurgroepen';
 import { maakSpiegelbeeldig, maakTegel } from './tegel';
 import { verdeelInVakjes, zetNaadInAchtergrond, type Nummertegel, type Vakjes } from './vakjes';
 import { vindVakmaat } from './vakmaat';
+import { verlies } from './verlies';
 
 /** Waar het rapport in het plaatje ligt, als deel van de breedte en hoogte van het plaatje (0 tot 1). */
 export type Kader = Readonly<{ links: number; boven: number; breed: number; hoog: number }>;
@@ -17,6 +18,8 @@ export type Variant = Readonly<{
   vakjes: Vakjes;
   /** Het motief zelf, om de vakjes mee te vergelijken. */
   tegel: Nummertegel;
+  /** Welk deel van het motief kwijtraakt in de vakjes, van 0 tot 1. */
+  verlies: number;
 }>;
 
 export type Uitkomst = Readonly<{
@@ -50,9 +53,10 @@ export function leesPlaatje(plaatje: Beeld): Uitkomst | null {
   return { kader: maakKader(beeld, herhaling), verspringt: herhaling.verspringt, kleuren: kiesPaletkleuren(kleuren), varianten };
 }
 
-const maakVariant = (tegel: Nummertegel, steken: number, rijen: number, precies: boolean): Variant => ({
-  steken, rijen, precies, tegel, vakjes: verdeelInVakjes(tegel, steken, rijen),
-});
+function maakVariant(tegel: Nummertegel, steken: number, rijen: number, precies: boolean): Variant {
+  const vakjes = verdeelInVakjes(tegel, steken, rijen);
+  return { steken, rijen, precies, tegel, vakjes, verlies: precies ? 0 : verlies(tegel, vakjes) };
+}
 
 // Het kader staat om een heel motief, zo dicht mogelijk bij het midden.
 function maakKader(beeld: Beeld, { breed, hoog }: Herhaling): Kader {
