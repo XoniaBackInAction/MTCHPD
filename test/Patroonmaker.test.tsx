@@ -195,6 +195,19 @@ test('het telpatroon begint rechtsonder en is gelijk aan het motief', async () =
   for (const v of vakjes) expect(plek(v)[0]! <= x1! && plek(v)[1]! <= y1!).toBe(true);
 });
 
+test('de meters garen passen zich aan het aantal motieven aan', async () => {
+  const { container } = render(<App />);
+  kies(png('stof.png'));
+  await screen.findByText('Hoeveel garen heb je nodig?');
+  const meters = () => [...container.querySelectorAll('.garen tbody tr')].map((r) => Number(r.textContent!.match(/ongeveer (\d+) meter/)![1]));
+  const eerst = meters();
+  expect(eerst).toHaveLength(2);
+  fireEvent.change(screen.getByLabelText('Motieven naast elkaar'), { target: { value: '8' } });
+  meters().forEach((m, i) => expect(m).toBeGreaterThan(eerst[i]!));
+  fireEvent.change(screen.getByLabelText('Motieven naast elkaar'), { target: { value: '0' } });
+  expect(screen.getByRole('alert').textContent).toMatch(/van 1 tot en met 30/);
+});
+
 test('een ongeschikt plaatje wordt afgekeurd met de reden', async () => {
   render(<App />);
   kies(png('bont.png'));

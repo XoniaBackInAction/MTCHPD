@@ -161,6 +161,15 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 .uitvoering li + li { margin-top: 0.5rem; }
 .uitvoering ::marker { font-weight: 700; color: var(--petrol); }
 
+.aantallen { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 1.25rem; }
+.aantallen label { display: grid; gap: 0.4rem; font-weight: 650; }
+.aantallen input { width: 7rem; padding: 0.5rem 0.6rem; border: 2px solid #b9cbc8; border-radius: 0.3rem; color: inherit; font: inherit; }
+.aantallen input:focus-visible { outline: 3px solid var(--oker); outline-offset: 2px; }
+.garen { width: 100%; max-width: 32rem; margin-top: 1.5rem; border-collapse: collapse; }
+.garen :is(th, td) { padding: 0.6rem 0.5rem 0.6rem 0; border-bottom: 1px solid #b9cbc8; text-align: left; }
+.garen .staal { display: inline-block; width: 1.75rem; height: 1.75rem; margin-right: 0.75rem; vertical-align: middle; }
+.stap > .klein { font-size: 1rem; }
+
 .uitleg {
   display: grid;
   grid-template-columns: 1fr 1fr;

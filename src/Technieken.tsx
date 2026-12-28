@@ -4,6 +4,7 @@ import type { Variant } from './domein/lezen';
 import { TECHNIEKEN, type Techniek } from './domein/technieken';
 import { langsteMeeloop, maakTapestry } from './domein/telpatroon';
 import { heelMotief } from './domein/vakjes';
+import Garen from './Garen';
 import Telpatroon, { licht } from './Telpatroon';
 
 type Props = Readonly<{ variant: Variant; verspringt: boolean; kleuren: readonly Paletkleur[] }>;
@@ -14,7 +15,8 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
   const advies: Techniek = 'standaard';
   const patroon = useMemo(() => maakTapestry(heelMotief(variant.vakjes, verspringt)), [variant, verspringt]);
   const gebruikt = [...new Set(variant.vakjes.flat())].sort();
-  const { steken, rijen } = { steken: variant.steken, rijen: patroon.rijen.length };
+  const { steken } = variant;
+  const rijen = patroon.rijen.length;
 
   return (
     <>
@@ -58,6 +60,7 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
           hoger dan breed, dus je werk wordt wat langer dan op het scherm. Haak eerst een proeflapje.
         </p>
       </section>
+      <Garen patroon={patroon} rijenPerMotief={variant.rijen} kleuren={kleuren} />
     </>
   );
 }
