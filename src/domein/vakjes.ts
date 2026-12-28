@@ -93,18 +93,18 @@ function venster(t: Nummertegel, bron: Uint8Array, r: number, as: 'x' | 'y', kie
  * Schuift het motief zo dat de naad tussen twee motieven zo veel mogelijk door de achtergrond loopt.
  * Dan staat een bloem heel in het telpatroon en niet in twee helften. Een spiegelas blijft op zijn plek of schuift een half motief.
  */
-export function zetNaadInAchtergrond(t: Nummertegel): Nummertegel {
+export function zetNaadInAchtergrond(t: Nummertegel): { tegel: Nummertegel; dx: number; dy: number } {
   const { breedte: B, hoogte: H } = t;
   const aantal = new Array<number>(t.aantalKleuren).fill(0);
   t.nummers.forEach((n) => aantal[n]!++);
   const grond = grootste(aantal);
   const voor = (y: number, x: number) => (t.nummers[plek(t, y, x)] === grond ? 0 : 1);
-  const kolommen = Array.from({ length: B }, (_, x) => som(H, (y) => voor(y, x)));
-  const rijen = Array.from({ length: H }, (_, y) => som(B, (x) => voor(y, x)));
+  const dy = besteNaad(Array.from({ length: H }, (_, y) => som(B, (x) => voor(y, x))));
+  // Pas daarna opzij: bij verspringen ligt wat er onderaan bij komt een half motief opzij.
+  const kolommen = Array.from({ length: B }, (_, x) => som(H, (y) => voor(y + dy, x)));
   const dx = t.spiegel ? (kolommen[Math.floor(B / 2)]! < kolommen[0]! ? Math.floor(B / 2) : 0) : besteNaad(kolommen);
-  const dy = besteNaad(rijen);
   const nummers = Uint8Array.from(t.nummers, (_, i) => t.nummers[plek(t, Math.floor(i / B) + dy, (i % B) + dx)]!);
-  return { ...t, nummers };
+  return { tegel: { ...t, nummers }, dx, dy };
 }
 
 const som = (n: number, f: (i: number) => number) => Array.from({ length: n }, (_, i) => f(i)).reduce((a, b) => a + b, 0);
@@ -122,3 +122,7 @@ function besteNaad(voorgrond: readonly number[]): number {
   }
   return langst === n ? 0 : plaats;
 }
+
+/** Het hele motief: bij verspringen twee lagen, de onderste een half motief opzij. */
+export const heelMotief = (vakjes: Vakjes, verspringt: boolean): Vakjes =>
+  verspringt ? [...vakjes, ...vakjes.map((rij) => rij.map((_, s) => rij[(s + rij.length / 2) % rij.length]!))] : vakjes;

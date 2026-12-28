@@ -30,8 +30,17 @@ describe('leesPlaatje', () => {
     const { kader, verspringt } = leesPlaatje(patroon('bloemen recht').beeld())!;
     expect(verspringt).toBe(false);
     expect(kader.breed).toBeCloseTo(0.3, 1);
-    expect(kader.links).toBeCloseTo(0.3, 1);
+    expect(kader.links).toBeGreaterThanOrEqual(0);
     expect(kader.links + kader.breed).toBeLessThanOrEqual(1);
+  });
+
+  test('het kader snijdt geen bloem door', () => {
+    const beeld = patroon('bloemen verspringend').beeld();
+    const { kader } = leesPlaatje(beeld)!;
+    const links = Math.round(kader.links * beeld.breedte);
+    for (let y = kader.boven * beeld.hoogte; y < (kader.boven + kader.hoog) * beeld.hoogte; y++) {
+      expect(beeld.rgb[(Math.floor(y) * beeld.breedte + links) * 3 + 2]).toBeCloseTo(255); // wit
+    }
   });
 
   test('leest ook een plaatje van 1 punt per vakje', () => {

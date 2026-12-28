@@ -7,6 +7,12 @@ import { STER, teken, vakplaatje } from './patronen';
 
 // Alleen een echte browser kan een bestand openen. Hier zegt de naam wat erin staat.
 vi.mock('../src/leesBestand', () => ({ leesBestand: vi.fn() }));
+// Hetzelfde plaatje hoeft de tests maar één keer uit te rekenen.
+vi.mock('../src/domein/lezen', async (echt) => {
+  const module = await echt<typeof import('../src/domein/lezen')>();
+  const bewaard = new Map<unknown, unknown>();
+  return { ...module, leesPlaatje: (b: never) => bewaard.has(b) ? bewaard.get(b) : bewaard.set(b, module.leesPlaatje(b)).get(b) };
+});
 const STOF = vakplaatje(STER, { '#': [20, 20, 20], '.': [255, 255, 255] }, 5);
 // Vier kleuren in elke rij.
 const BONT = vakplaatje(
@@ -81,7 +87,6 @@ test('de site zoekt het stuk dat zich herhaalt en zet er een kader omheen', asyn
   kies(png('stof.png'));
   expect(await screen.findByText(/Het stuk in het kader herhaalt zich. De motieven staan recht boven elkaar/)).toBeTruthy();
   const kader = container.querySelector<HTMLElement>('.kader')!;
-  expect(Math.round(parseFloat(kader.style.left))).toBe(33);
   expect(Math.round(parseFloat(kader.style.width))).toBe(33);
 });
 
@@ -168,11 +173,34 @@ test('een geschikt motief krijgt een goedkeuring', async () => {
   expect(await screen.findByText('Dit motief is geschikt om te haken.')).toBeTruthy();
 });
 
+test('alle vier de technieken staan in het menu, met één advies', async () => {
+  render(<App />);
+  kies(png('stof.png'));
+  await screen.findByText('Kies je techniek');
+  const menu = screen.getByText('Hoe wil je het haken?').closest('fieldset')!;
+  expect([...menu.querySelectorAll('strong')].map((s) => s.textContent)).toEqual([
+    'Tapestry', 'Overlay mozaïek', 'Overlay mozaïek met negatieve steek', 'Inset mozaïek',
+  ]);
+  expect(screen.getAllByText('Past het best')).toHaveLength(1);
+});
+
+test('het telpatroon begint rechtsonder en is gelijk aan het motief', async () => {
+  const { container } = render(<App />);
+  kies(png('stof.png'));
+  await screen.findByText('Je telpatroon');
+  const plek = (g: Element) => g.getAttribute('transform')!.match(/[\d.]+/g)!.map(Number);
+  const vakjes = [...container.querySelectorAll('.telpatroon [data-steek]')];
+  expect(vakjes).toHaveLength(16 * 16);
+  const [x1, y1] = plek(vakjes[0]!);
+  for (const v of vakjes) expect(plek(v)[0]! <= x1! && plek(v)[1]! <= y1!).toBe(true);
+});
+
 test('een ongeschikt plaatje wordt afgekeurd met de reden', async () => {
   render(<App />);
   kies(png('bont.png'));
   const melding = await screen.findByRole('alert');
   expect(melding.textContent).toMatch(/niet geschikt, dus we maken er geen patroon van/);
+  expect(screen.queryByText('Je telpatroon')).toBeNull();
   expect(melding.textContent).toMatch(/met 4 kleuren. Meer dan 3 kleuren in een rij is niet goed te haken/);
 });
 

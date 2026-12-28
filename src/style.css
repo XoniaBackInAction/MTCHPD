@@ -149,6 +149,18 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 .keuzes select { flex: 1; min-width: 0; padding: 0.5rem 0.6rem; border: 2px solid #b9cbc8; border-radius: 0.3rem; background: #fff; color: inherit; font: inherit; }
 .keuzes :is(input, select):focus-visible { outline: 3px solid var(--oker); outline-offset: 2px; }
 
+.soort em.best { background: var(--oker); }
+.stap h4 { margin-top: 1.75rem; font-size: 1.2rem; font-weight: 700; }
+.telpatroon { margin-top: 1.25rem; overflow-x: auto; padding: 0.5rem 0; }
+.telpatroon svg { display: block; font-family: inherit; }
+.telpatroon:focus-visible { outline: 3px solid var(--oker); }
+.legenda { display: grid; gap: 0.6rem; margin-top: 1rem; padding: 0; list-style: none; }
+.legenda li { display: flex; gap: 0.75rem; align-items: center; }
+.legenda .staal { width: 2rem; height: 2rem; }
+.uitvoering { max-width: 38rem; margin-top: 0.6rem; padding-left: 1.4rem; }
+.uitvoering li + li { margin-top: 0.5rem; }
+.uitvoering ::marker { font-weight: 700; color: var(--petrol); }
+
 .uitleg {
   display: grid;
   grid-template-columns: 1fr 1fr;

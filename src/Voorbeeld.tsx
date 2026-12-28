@@ -1,10 +1,6 @@
 import { useId } from 'react';
 import type { Paletkleur } from './domein/kleuren';
-import type { Vakjes } from './domein/vakjes';
-
-/** Het hele motief: bij verspringen twee lagen, de onderste een half motief opzij. */
-export const heelMotief = (vakjes: Vakjes, verspringt: boolean): Vakjes =>
-  verspringt ? [...vakjes, ...vakjes.map((rij) => rij.map((_, s) => rij[(s + rij.length / 2) % rij.length]!))] : vakjes;
+import { heelMotief, type Vakjes } from './domein/vakjes';
 
 /** Per kleur één vorm: alle vakjes van die kleur, aaneengesloten stukken in een rij als één blok. */
 export function vormen(vakjes: Vakjes, aantal: number): string[] {
