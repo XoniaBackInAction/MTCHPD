@@ -71,12 +71,46 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 }
 .lap figcaption { margin-top: 0.75rem; padding-right: var(--marge); font-size: 1rem; }
 
+.maker { padding: clamp(2.5rem, 6vw, 5rem) var(--marge); background: #fff; }
+.maker > p { margin-top: 1.5rem; max-width: 38rem; }
+.soorten {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 24rem));
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  border: 0;
+}
+.soorten legend { margin-bottom: 0.75rem; padding: 0; }
+.soort {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 1rem 1.25rem;
+  border: 2px solid #b9cbc8;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+.soort input { flex: none; width: 1.2rem; height: 1.2rem; margin-top: 0.3rem; accent-color: var(--petrol); }
+.soort strong { display: block; font-size: 1.25rem; font-weight: 700; }
+.soort em {
+  display: inline-block;
+  padding: 0 0.6rem;
+  border-radius: 0.3rem;
+  background: var(--lucht);
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 600;
+}
+.soort:has(:checked) { border-color: var(--petrol); background: var(--lucht); }
+.soort:has(:focus-visible) { outline: 3px solid var(--oker); outline-offset: 2px; }
+.soort:has(:disabled) { border-style: dashed; cursor: default; }
+
 .uitleg {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(2rem, 5vw, 5rem);
   padding: clamp(2.5rem, 6vw, 5rem) var(--marge);
-  background: #fff;
 }
 .uitleg ul { margin-top: 1.25rem; padding: 0; list-style: none; max-width: 34rem; }
 .uitleg li { padding-left: 2rem; background: url("./assets/favicon.svg") 0 0.35em / 1.1rem no-repeat; }
@@ -92,7 +126,7 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 footer { padding: 1.5rem var(--marge); font-size: 1rem; }
 
 @media (max-width: 760px) {
-  .opening, .uitleg { grid-template-columns: 1fr; }
+  .opening, .uitleg, .soorten { grid-template-columns: 1fr; }
   .opening { padding-right: 0; }
   .tekst { padding-right: var(--marge); }
   .lap { margin-left: calc(var(--marge) * -1); }
