@@ -1,9 +1,22 @@
 // @vitest-environment jsdom
-import { afterEach, expect, test } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import App from '../src/App';
 
-afterEach(cleanup);
+// jsdom kan geen adres voor een bestand maken; de browser wel. Hier is het adres "blob:" plus de bestandsnaam.
+beforeEach(() => {
+  URL.createObjectURL = vi.fn((bestand) => `blob:${(bestand as File).name}`);
+  URL.revokeObjectURL = vi.fn();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const png = (naam: string) => new File(['plaatje'], naam, { type: 'image/png' });
+const kiezer = () => screen.getByLabelText<HTMLInputElement>(/^Kies een (ander )?plaatje$/);
+const kies = (bestand: File) => fireEvent.change(kiezer(), { target: { files: [bestand] } });
 
 test('de patroonmaker staat direct onder de opening', () => {
   render(<App />);
@@ -29,4 +42,46 @@ test('de uitleg zegt welk plaatje geschikt is', () => {
   render(<App />);
   expect(screen.getByText(/minstens twee keer naast elkaar en twee keer boven elkaar/)).toBeTruthy();
   expect(screen.getByText(/Duidelijke lijnen en weinig kleuren werken het best/)).toBeTruthy();
+});
+
+test('je kunt een JPG, PNG of WebP kiezen en leest dat je plaatje op je eigen apparaat blijft', () => {
+  render(<App />);
+  expect(kiezer().type).toBe('file');
+  expect(kiezer().accept).toBe('image/jpeg,image/png,image/webp');
+  expect(screen.getByText('Je plaatje blijft op je eigen apparaat.')).toBeTruthy();
+  expect(screen.queryByAltText('Het plaatje dat je hebt gekozen')).toBeNull();
+});
+
+test('na het kiezen staat het plaatje op de pagina', () => {
+  render(<App />);
+  kies(png('stof.png'));
+  expect(screen.getByAltText<HTMLImageElement>('Het plaatje dat je hebt gekozen').src).toBe('blob:stof.png');
+  expect(screen.getByText('Dit is je plaatje. Het herkennen van de herhaling komt binnenkort.')).toBeTruthy();
+});
+
+test('een tweede keuze vervangt het eerste plaatje en ruimt het op', () => {
+  render(<App />);
+  kies(png('stof.png'));
+  kies(png('behang.png'));
+  const plaatjes = screen.getAllByAltText<HTMLImageElement>('Het plaatje dat je hebt gekozen');
+  expect(plaatjes.map((p) => p.src)).toEqual(['blob:behang.png']);
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:stof.png');
+});
+
+test('het kiezen afbreken laat het plaatje staan', () => {
+  render(<App />);
+  kies(png('stof.png'));
+  fireEvent.change(kiezer(), { target: { files: [] } });
+  expect(screen.getByAltText<HTMLImageElement>('Het plaatje dat je hebt gekozen').src).toBe('blob:stof.png');
+});
+
+test('bij het kiezen gaat er niets naar de server', () => {
+  const fetch = vi.fn();
+  const XMLHttpRequest = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  vi.stubGlobal('XMLHttpRequest', XMLHttpRequest);
+  render(<App />);
+  kies(png('stof.png'));
+  expect(fetch).not.toHaveBeenCalled();
+  expect(XMLHttpRequest).not.toHaveBeenCalled();
 });
