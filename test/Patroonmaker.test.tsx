@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import App from '../src/App';
 
 // jsdom kan geen adres voor een bestand maken; de browser wel. Hier is het adres "blob:" plus de bestandsnaam.
 beforeEach(() => {
   URL.createObjectURL = vi.fn((bestand) => `blob:${(bestand as File).name}`);
   URL.revokeObjectURL = vi.fn();
+  // Ook het openen van een plaatje doet alleen de browser. Hier mislukt het als de naam met "kapot" begint.
+  HTMLImageElement.prototype.decode = vi.fn(async function (this: HTMLImageElement) {
+    if (this.src.startsWith('blob:kapot')) throw new Error('kapot plaatje');
+  });
 });
 
 afterEach(() => {
@@ -16,6 +20,7 @@ afterEach(() => {
 
 const png = (naam: string) => new File(['plaatje'], naam, { type: 'image/png' });
 const kiezer = () => screen.getByLabelText<HTMLInputElement>(/^Kies een (ander )?plaatje$/);
+const gekozen = () => screen.findByAltText<HTMLImageElement>('Het plaatje dat je hebt gekozen');
 const kies = (bestand: File) => fireEvent.change(kiezer(), { target: { files: [bestand] } });
 
 test('de patroonmaker staat direct onder de opening', () => {
@@ -52,36 +57,82 @@ test('je kunt een JPG, PNG of WebP kiezen en leest dat je plaatje op je eigen ap
   expect(screen.queryByAltText('Het plaatje dat je hebt gekozen')).toBeNull();
 });
 
-test('na het kiezen staat het plaatje op de pagina', () => {
+test('na het kiezen staat het plaatje op de pagina', async () => {
   render(<App />);
   kies(png('stof.png'));
-  expect(screen.getByAltText<HTMLImageElement>('Het plaatje dat je hebt gekozen').src).toBe('blob:stof.png');
+  expect((await gekozen()).src).toBe('blob:stof.png');
   expect(screen.getByText('Dit is je plaatje. Het herkennen van de herhaling komt binnenkort.')).toBeTruthy();
 });
 
-test('een tweede keuze vervangt het eerste plaatje en ruimt het op', () => {
+test('een tweede keuze vervangt het eerste plaatje en ruimt het op', async () => {
   render(<App />);
   kies(png('stof.png'));
+  await gekozen();
   kies(png('behang.png'));
-  const plaatjes = screen.getAllByAltText<HTMLImageElement>('Het plaatje dat je hebt gekozen');
-  expect(plaatjes.map((p) => p.src)).toEqual(['blob:behang.png']);
+  await waitFor(async () => expect((await gekozen()).src).toBe('blob:behang.png'));
   expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:stof.png');
 });
 
-test('het kiezen afbreken laat het plaatje staan', () => {
+test('kies je snel achter elkaar, dan telt de laatste keuze', async () => {
+  let klaar = () => {};
+  vi.mocked(HTMLImageElement.prototype.decode).mockImplementationOnce(() => new Promise((ok) => (klaar = ok)));
   render(<App />);
-  kies(png('stof.png'));
-  fireEvent.change(kiezer(), { target: { files: [] } });
-  expect(screen.getByAltText<HTMLImageElement>('Het plaatje dat je hebt gekozen').src).toBe('blob:stof.png');
+  kies(png('traag.png'));
+  kies(png('snel.png'));
+  await gekozen();
+  await act(async () => klaar());
+  expect((await gekozen()).src).toBe('blob:snel.png');
 });
 
-test('bij het kiezen gaat er niets naar de server', () => {
+test('het kiezen afbreken laat het plaatje staan', async () => {
+  render(<App />);
+  kies(png('stof.png'));
+  await gekozen();
+  fireEvent.change(kiezer(), { target: { files: [] } });
+  expect((await gekozen()).src).toBe('blob:stof.png');
+});
+
+test('bij het kiezen gaat er niets naar de server', async () => {
   const fetch = vi.fn();
   const XMLHttpRequest = vi.fn();
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('XMLHttpRequest', XMLHttpRequest);
   render(<App />);
   kies(png('stof.png'));
+  await gekozen();
   expect(fetch).not.toHaveBeenCalled();
   expect(XMLHttpRequest).not.toHaveBeenCalled();
+});
+
+const metGrootte = (naam: string, bytes: number) => Object.defineProperty(png(naam), 'size', { value: bytes });
+const NIET_TE_OPENEN = 'Dit bestand kunnen we niet openen. Kies een JPG, PNG of WebP.';
+const TE_GROOT = 'Dit plaatje is te groot. Kies er een van maximaal 10 MB.';
+
+test.each([
+  ['een PDF', new File(['pdf'], 'patroon.pdf', { type: 'application/pdf' }), NIET_TE_OPENEN],
+  ['een kapot plaatje', png('kapot.png'), NIET_TE_OPENEN],
+  ['een plaatje boven 10 MB', metGrootte('groot.png', 10 * 1024 * 1024 + 1), TE_GROOT],
+])('%s geeft een melding en het eerdere plaatje blijft staan', async (_, bestand, melding) => {
+  render(<App />);
+  kies(png('stof.png'));
+  await gekozen();
+  kies(bestand);
+  expect((await screen.findByRole('alert')).textContent).toBe(melding);
+  expect((await gekozen()).src).toBe('blob:stof.png');
+});
+
+test('een plaatje van precies 10 MB mag', async () => {
+  render(<App />);
+  kies(metGrootte('net-goed.png', 10 * 1024 * 1024));
+  expect((await gekozen()).src).toBe('blob:net-goed.png');
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('na een goed plaatje is de melding weg', async () => {
+  render(<App />);
+  kies(png('kapot.png'));
+  await screen.findByRole('alert');
+  kies(png('stof.png'));
+  await gekozen();
+  expect(screen.queryByRole('alert')).toBeNull();
 });
