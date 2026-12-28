@@ -19,8 +19,43 @@ function sendText(res, status, text) {
   res.end(text);
 }
 
+// Rem tegen spam: een bezoeker mag per minuut 100 keer iets opvragen.
+const MAX_PER_MINUUT = 100;
+const MINUUT = 60_000;
+let tellers = new Map(); // adres van de bezoeker -> { begin, aantal }
+let laatsteOpruiming = 0;
+
+// Azure zet het adres van de bezoeker in Client-Ip ("adres:poort") en overschrijft wat de bezoeker daar zelf invult.
+// Ontbreekt die, dan geldt het laatste adres in X-Forwarded-For: anders lijken alle bezoekers achter Azure er één.
+// Zonder Azure (lokaal) geldt het adres van de verbinding.
+function bezoeker(req) {
+  const adres = req.headers['client-ip'] || (req.headers['x-forwarded-for'] || '').split(',').at(-1).trim();
+  if (!adres) return req.socket.remoteAddress;
+  return adres.replace(/^\[(.+)\](:\d+)?$/, '$1').replace(/^([\d.]+):\d+$/, '$1');
+}
+
+function teVaak(req) {
+  const nu = Date.now();
+  // Oude tellers weggooien, zodat het geheugen niet volloopt.
+  if (nu - laatsteOpruiming >= MINUUT) {
+    tellers = new Map([...tellers].filter(([, t]) => nu - t.begin < MINUUT));
+    laatsteOpruiming = nu;
+  }
+  const adres = bezoeker(req);
+  let teller = tellers.get(adres);
+  if (!teller || nu - teller.begin >= MINUUT) tellers.set(adres, (teller = { begin: nu, aantal: 0 }));
+  teller.aantal += 1;
+  return teller.aantal > MAX_PER_MINUUT;
+}
+
 const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  // Het controleadres telt niet mee: Azure moet altijd antwoord krijgen.
+  if (req.url.split('?')[0] !== '/healthz' && teVaak(req)) {
+    res.setHeader('Retry-After', '60');
+    return sendText(res, 429, 'Te veel verzoeken, probeer het over een minuut opnieuw');
+  }
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');

@@ -1,4 +1,4 @@
-import { test, expect, beforeAll, afterAll, onTestFinished } from 'vitest';
+import { test, expect, beforeAll, afterAll, onTestFinished, vi } from 'vitest';
 import http from 'node:http';
 import server from '../server.js';
 
@@ -85,4 +85,51 @@ test('het adres zonder www stuurt door naar www, andere adressen niet', async ()
 
 test('zonder ingesteld domein wordt er niet doorgestuurd', async () => {
   expect((await request('/', 'GET', { Host: 'haakproject.nl' })).status).toBe(200);
+});
+
+// Azure zet het adres van de bezoeker in de header Client-Ip, als "adres:poort".
+const alsBezoeker = (adres, path = '/') => request(path, 'GET', { 'Client-Ip': adres });
+
+async function vraagVaak(aantal, adres, path) {
+  const statussen = [];
+  for (let i = 0; i < aantal; i++) statussen.push((await alsBezoeker(adres, path)).status);
+  return statussen;
+}
+
+test('100 verzoeken per minuut lukken, het 101e wordt geweigerd en na een minuut lukt het weer', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+  onTestFinished(() => vi.useRealTimers());
+
+  expect(new Set(await vraagVaak(100, '203.0.113.1:5000'))).toEqual(new Set([200]));
+  const geweigerd = await alsBezoeker('203.0.113.1:5000');
+  expect(geweigerd.status).toBe(429);
+  expect(geweigerd.body).toBe('Te veel verzoeken, probeer het over een minuut opnieuw');
+
+  vi.setSystemTime(Date.now() + 59_000);
+  expect((await alsBezoeker('203.0.113.1:5000')).status).toBe(429);
+  vi.setSystemTime(Date.now() + 1_000);
+  expect((await alsBezoeker('203.0.113.1:5000')).status).toBe(200);
+});
+
+test('een andere poort is dezelfde bezoeker, een ander adres niet', async () => {
+  await vraagVaak(100, '203.0.113.2:5000');
+  expect((await alsBezoeker('203.0.113.2:6000')).status).toBe(429);
+  expect((await alsBezoeker('203.0.113.3:5000')).status).toBe(200);
+
+  await vraagVaak(100, '[2001:db8::1]:5000');
+  expect((await alsBezoeker('[2001:db8::1]:6000')).status).toBe(429);
+  expect((await alsBezoeker('[2001:db8::2]:5000')).status).toBe(200);
+});
+
+test('ook onbekende pagina\'s tellen mee, maar het controleadres blijft altijd werken', async () => {
+  expect(new Set(await vraagVaak(100, '203.0.113.4:5000', '/bestaat-niet'))).toEqual(new Set([404]));
+  expect((await alsBezoeker('203.0.113.4:5000')).status).toBe(429);
+  expect(new Set(await vraagVaak(101, '203.0.113.4:5000', '/healthz'))).toEqual(new Set([200]));
+});
+
+test('zonder Client-Ip telt het laatste adres in X-Forwarded-For; het eerste kan verzonnen zijn', async () => {
+  const via = (keten) => request('/', 'GET', { 'X-Forwarded-For': keten });
+  for (let i = 0; i < 100; i++) await via(`198.51.100.${i}, 203.0.113.5:5000`);
+  expect((await via('198.51.100.200, 203.0.113.5:5000')).status).toBe(429);
+  expect((await via('198.51.100.200, 203.0.113.6:5000')).status).toBe(200);
 });
