@@ -60,7 +60,7 @@ function Schatting({ patroon, breed, rijen, kleuren }: Readonly<{ patroon: Telpa
         </tbody>
       </table>
       <p>
-        Je werk wordt ongeveer {breedCm} cm breed en {hoogCm[0]} tot {hoogCm[1]} cm hoog. Dat zijn{' '}
+        Je werk wordt ongeveer {breedCm} cm breed en {hoogCm} cm hoog. Dat zijn{' '}
         {patroon.rijen[0]!.steken.length * breed} steken en {rijen} rijen, plus een opzetrij in {kleuren[opzetkleur]!.naam}.
       </p>
       <p className="klein">

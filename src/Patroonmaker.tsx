@@ -78,7 +78,7 @@ export default function Patroonmaker() {
       </fieldset>
       <p>
         Kies een plaatje waarop het patroon minstens twee keer naast elkaar en twee keer boven elkaar staat. Duidelijke
-        lijnen en weinig kleuren werken het best.
+        lijnen en weinig kleuren werken het best. <a href="/geschikt">Welk plaatje is geschikt?</a>
       </p>
       <label className="knop">
         <input type="file" accept={SOORTEN_BESTAND.join(',')} onChange={kies} />

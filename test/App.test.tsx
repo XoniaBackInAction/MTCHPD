@@ -2,6 +2,7 @@
 import { afterEach, expect, test } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import App from '../src/App';
+import Geschikt from '../src/Geschikt';
 
 afterEach(cleanup);
 
@@ -10,9 +11,9 @@ test('de homepage toont de kop', () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Van eigen ontwerp naar eerste steek' })).toBeTruthy();
 });
 
-test('de homepage heeft dezelfde onderdelen als de oude pagina', () => {
+test('de homepage heeft alle onderdelen', () => {
   render(<App />);
-  for (const kop of ['Dit krijg je', 'Dit doe je zelf', 'Niet elk plaatje is geschikt om te haken']) {
+  for (const kop of ['Dit krijg je', 'Dit doe je zelf']) {
     expect(screen.getByRole('heading', { level: 2, name: kop })).toBeTruthy();
   }
   expect(screen.getByText('In de maak')).toBeTruthy();
@@ -24,4 +25,15 @@ test('de homepage heeft dezelfde onderdelen als de oude pagina', () => {
 test('de homepage noemt de breedtes en het maximale aantal kleuren', () => {
   render(<App />);
   expect(screen.getByText('Een patroon van 30 steken breed (of 44 voor meer detail), in maximaal 6 kleuren')).toBeTruthy();
+});
+
+test('de homepage linkt naar de uitleg over geschikte plaatjes, en die pagina linkt terug', () => {
+  render(<App />);
+  expect(screen.getByRole('link', { name: 'Welk plaatje is geschikt?' }).getAttribute('href')).toBe('/geschikt');
+  expect(screen.queryAllByRole('img', { name: /duidelijke omtrek/ })).toHaveLength(0);
+  cleanup();
+  render(<Geschikt />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Welk plaatje is geschikt?' })).toBeTruthy();
+  expect(screen.getAllByRole('img')).toHaveLength(14);
+  expect(screen.getByRole('link', { name: 'Kies je plaatje' }).getAttribute('href')).toBe('/');
 });

@@ -54,6 +54,12 @@ test('het controleadres antwoordt', async () => {
   expect((await request('/healthz')).status).toBe(200);
 });
 
+test('de pagina over geschikte plaatjes opent op /geschikt', async () => {
+  const { status, body } = await request('/geschikt');
+  expect(status).toBe(200);
+  expect(body).toContain('Welk plaatje is geschikt?');
+});
+
 test('een onbekende pagina geeft 404', async () => {
   expect((await request('/bestaat-niet')).status).toBe(404);
   expect((await request('/bestaat-niet.html')).status).toBe(404);

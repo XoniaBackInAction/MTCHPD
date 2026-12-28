@@ -56,8 +56,8 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
           <li>Haak steek 1 tot en met {steken} steeds opnieuw tot de rij af is. Na rij {rijen} begin je weer bij rij 1.</li>
         </ol>
         <p>
-          Een draad loopt hooguit {langsteMeeloop(patroon)} steken achter elkaar mee. Trek hem niet strak. Een vaste is iets
-          hoger dan breed, dus je werk wordt wat langer dan op het scherm. Haak eerst een proeflapje.
+          Een draad loopt hooguit {langsteMeeloop(patroon)} steken achter elkaar mee. Trek hem niet strak, anders trekt je
+          werk krom. Haak eerst een proeflapje.
         </p>
       </section>
       <Garen patroon={patroon} rijenPerMotief={variant.rijen} kleuren={kleuren} />

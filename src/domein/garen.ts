@@ -9,15 +9,14 @@ const DRAADEINDEN = 0.3;
 const EXTRA = 1.1;
 
 const STEEK_BREED = 7 / 12; // cm
-// Een rij vasten is 5,5 cm gedeeld door 7 of 8 rijen hoog: de opzetrij telde wel of niet mee.
-const RIJ_HOOG = [5.5 / 8, 5.5 / 7] as const; // cm
+const RIJ_HOOG = 0.55; // cm: 10 rijen vasten zijn 5,5 cm
 
 export type Garen = Readonly<{
   /** Meters per kleurnummer, met 10% extra en naar boven afgerond. */
   meters: ReadonlyMap<number, number>;
   opzetkleur: number;
   breedCm: number;
-  hoogCm: readonly [number, number];
+  hoogCm: number;
 }>;
 
 /** Rondt naar boven af: kleine lapjes op 1 meter, grotere op 5 meter. */
@@ -41,6 +40,6 @@ export function schatTapestry(patroon: Telpatroon, breed: number, rijen: number)
     meters: new Map([...meters].sort((a, b) => a[0] - b[0]).map(([kleur, m]) => [kleur, afronden(m * EXTRA)])),
     opzetkleur,
     breedCm: Math.round(steken * STEEK_BREED),
-    hoogCm: [Math.round((rijen + 1) * RIJ_HOOG[0]), Math.round((rijen + 1) * RIJ_HOOG[1])],
+    hoogCm: Math.round((rijen + 1) * RIJ_HOOG),
   };
 }
