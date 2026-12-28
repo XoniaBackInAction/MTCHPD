@@ -20,3 +20,8 @@ test('de homepage heeft dezelfde onderdelen als de oude pagina', () => {
   expect(screen.getByRole('img', { name: /bloemmotief in vier kleuren/ })).toBeTruthy();
   expect(screen.getAllByRole('listitem')).toHaveLength(5);
 });
+
+test('de homepage noemt de breedtes en het maximale aantal kleuren', () => {
+  render(<App />);
+  expect(screen.getByText('Een patroon van 30 steken breed (of 45 voor meer detail), in maximaal 6 kleuren')).toBeTruthy();
+});

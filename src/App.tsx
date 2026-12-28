@@ -33,7 +33,7 @@ export default function App() {
           <div>
             <h2>Dit krijg je straks</h2>
             <ul>
-              <li>Een patroon van maximaal 30 × 30 steken, in maximaal 4 kleuren</li>
+              <li>Een patroon van 30 steken breed (of 45 voor meer detail), in maximaal 6 kleuren</li>
               <li>Advies over garen en haaknaald</li>
               <li>Een schatting van hoeveel garen je nodig hebt</li>
             </ul>
