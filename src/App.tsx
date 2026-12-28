@@ -14,10 +14,10 @@ export default function App() {
           <div className="tekst">
             <h1>Van eigen ontwerp naar eerste steek</h1>
             <p className="intro">
-              Heb je een plaatje dat je wilt haken? HaakProject gaat kijken of het geschikt is en maakt er dan een
+              Heb je een plaatje dat je wilt haken? HaakProject kijkt of het geschikt is en maakt er dan een
               haakpatroon van.
             </p>
-            <p className="nog-niet">De site wordt nu gebouwd. Je kunt hier nog geen patroon maken.</p>
+            <p className="nog-niet">De site is nog in de maak. Een patroon dat zich herhaalt, kun je hieronder al omzetten.</p>
           </div>
           <figure className="lap">
             <div
@@ -35,9 +35,9 @@ export default function App() {
 
         <section className="uitleg">
           <div>
-            <h2>Dit krijg je straks</h2>
+            <h2>Dit krijg je</h2>
             <ul>
-              <li>Een patroon van 30 steken breed (of 45 voor meer detail), in maximaal 6 kleuren</li>
+              <li>Een patroon van 30 steken breed (of 44 voor meer detail), in maximaal 6 kleuren</li>
               <li>Advies over garen en haaknaald</li>
               <li>Een schatting van hoeveel garen je nodig hebt</li>
             </ul>

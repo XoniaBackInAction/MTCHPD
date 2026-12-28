@@ -41,16 +41,16 @@ export function leesPlaatje(plaatje: Beeld): Uitkomst | null {
   const kleuren = zoekKleuren(recht);
   const varianten: Variant[] = [];
 
-  const preciesTegel = zetNaadInAchtergrond(nummerKleuren(recht, kleuren));
+  const { tegel: preciesTegel, dx, dy } = zetNaadInAchtergrond(nummerKleuren(recht, kleuren));
   const maat = vindVakmaat(preciesTegel);
   if (maat) varianten.push(maakVariant(preciesTegel, maat.steken, maat.rijen, true));
 
-  const tegel = zetNaadInAchtergrond(nummerKleuren(maakSpiegelbeeldig(recht), kleuren));
+  const { tegel } = zetNaadInAchtergrond(nummerKleuren(maakSpiegelbeeldig(recht), kleuren));
   for (const steken of BREEDTES) {
     // Een even aantal rijen, zodat het motief ook in twee kleuren om en om past.
     if (steken !== maat?.steken) varianten.push(maakVariant(tegel, steken, 2 * Math.max(1, Math.round((steken * herhaling.hoog) / herhaling.breed / 2)), false));
   }
-  return { kader: maakKader(beeld, herhaling), verspringt: herhaling.verspringt, kleuren: kiesPaletkleuren(kleuren), varianten };
+  return { kader: maakKader(beeld, herhaling, dx / recht.breedte, dy / recht.hoogte), verspringt: herhaling.verspringt, kleuren: kiesPaletkleuren(kleuren), varianten };
 }
 
 function maakVariant(tegel: Nummertegel, steken: number, rijen: number, precies: boolean): Variant {
@@ -58,13 +58,19 @@ function maakVariant(tegel: Nummertegel, steken: number, rijen: number, precies:
   return { steken, rijen, precies, tegel, vakjes, verlies: precies ? 0 : verlies(tegel, vakjes) };
 }
 
-// Het kader staat om een heel motief, zo dicht mogelijk bij het midden.
-function maakKader(beeld: Beeld, { breed, hoog }: Herhaling): Kader {
-  const midden = (heel: number, deel: number) => (Math.max(0, Math.floor((Math.floor(heel / deel + 0.03) - 1) / 2)) * deel) / heel;
-  return {
-    links: midden(beeld.breedte, breed),
-    boven: midden(beeld.hoogte, hoog),
-    breed: breed / beeld.breedte,
-    hoog: hoog / beeld.hoogte,
-  };
+// Het kader staat om een heel motief, zo dicht mogelijk bij het midden. dx en dy: waar het motief begint, als deel van het motief.
+function maakKader(beeld: Beeld, { breed, hoog, verspringt }: Herhaling, dx: number, dy: number): Kader {
+  const B = beeld.breedte / breed;
+  const H = beeld.hoogte / hoog;
+  let beste = { x: 0, y: 0, afstand: Infinity };
+  for (let laag = -1; laag < H; laag++)
+    for (let kolom = -1; kolom < B; kolom++) {
+      const x = kolom + dx + (verspringt && laag % 2 !== 0 ? 0.5 : 0);
+      const y = laag + dy;
+      // Wat buiten het plaatje valt, telt zwaar.
+      const buiten = Math.max(0, -x) + Math.max(0, -y) + Math.max(0, x + 1 - B) + Math.max(0, y + 1 - H);
+      const afstand = Math.hypot(x + 0.5 - B / 2, y + 0.5 - H / 2) + (buiten > 0.03 ? 100 * buiten : 0);
+      if (afstand < beste.afstand) beste = { x, y, afstand };
+    }
+  return { links: Math.max(0, beste.x) / B, boven: Math.max(0, beste.y) / H, breed: 1 / B, hoog: 1 / H };
 }

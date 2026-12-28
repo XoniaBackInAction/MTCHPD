@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { KLEURLETTERS, PALET, type Paletkleur } from './domein/kleuren';
 import { beoordeel } from './domein/geschikt';
 import type { Uitkomst, Variant } from './domein/lezen';
+import Technieken from './Technieken';
 import Voorbeeld from './Voorbeeld';
 
 const gebruikt = (variant: Variant) => new Set(variant.vakjes.flat());
@@ -22,6 +23,7 @@ export default function Motief({ uitkomst }: Readonly<{ uitkomst: Uitkomst }>) {
   }
 
   return (
+    <>
     <section className="stap">
       <h3>Je motief in steken</h3>
       {redenen.length > 0 ? (
@@ -77,5 +79,7 @@ export default function Motief({ uitkomst }: Readonly<{ uitkomst: Uitkomst }>) {
         </div>
       </div>
     </section>
+    {redenen.length === 0 && <Technieken key={variant.steken} variant={variant} verspringt={uitkomst.verspringt} kleuren={kleuren} />}
+    </>
   );
 }
