@@ -25,26 +25,24 @@ export function Tegel({ vakjes, kleuren, rijhoogte = 1, naam }: Readonly<{ vakje
   );
 }
 
-const KEER = 4;
+type Props = Readonly<{ vakjes: Vakjes; verspringt: boolean; kleuren: readonly Paletkleur[]; rijhoogte?: number; laaghoogte?: number; naam?: string; keer?: number }>;
 
-type Props = Readonly<{ vakjes: Vakjes; verspringt: boolean; kleuren: readonly Paletkleur[]; rijhoogte?: number; laaghoogte?: number; naam?: string }>;
-
-/** Het motief 4 bij 4 herhaald. */
-export default function Voorbeeld({ vakjes, verspringt, kleuren, rijhoogte = 1, laaghoogte = vakjes.length, naam = 'Je motief' }: Props) {
+/** Het motief `keer` bij `keer` herhaald. `laaghoogte` is het aantal rijen van één motief, als er in `vakjes` meer boven elkaar staan. */
+export default function Voorbeeld({ vakjes, verspringt, kleuren, rijhoogte = 1, laaghoogte = vakjes.length, naam = 'Je motief', keer = 4 }: Props) {
   const id = useId();
   const motief = heelMotief(vakjes, verspringt);
   const breed = motief[0]!.length;
   const hoog = motief.length;
-  const lagen = verspringt ? KEER / 2 : Math.max(1, Math.round((KEER * laaghoogte) / hoog));
+  const rijen = keer * laaghoogte;
   return (
-    <svg className="voorbeeld" viewBox={`0 0 ${breed * KEER} ${hoog * lagen * rijhoogte}`} role="img" aria-label={`${naam}, 4 keer naast elkaar en 4 keer boven elkaar`} shapeRendering="crispEdges">
+    <svg className="voorbeeld" viewBox={`0 0 ${breed * keer} ${rijen * rijhoogte}`} role={naam ? 'img' : undefined} aria-hidden={!naam} aria-label={naam && `${naam}, ${keer} keer naast elkaar en ${keer} keer boven elkaar`} shapeRendering="crispEdges">
       <defs>
         <g id={id} transform={`scale(1 ${rijhoogte})`}>
           {vormen(motief, kleuren.length).map((d, k) => d && <path key={k} d={d} fill={kleuren[k]!.code} />)}
         </g>
       </defs>
-      {Array.from({ length: KEER * lagen }, (_, i) => (
-        <use key={i} href={`#${id}`} x={(i % KEER) * breed} y={Math.floor(i / KEER) * hoog * rijhoogte} />
+      {Array.from({ length: keer * Math.ceil(rijen / hoog) }, (_, i) => (
+        <use key={i} href={`#${id}`} x={(i % keer) * breed} y={Math.floor(i / keer) * hoog * rijhoogte} />
       ))}
     </svg>
   );

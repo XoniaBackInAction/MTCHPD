@@ -174,7 +174,7 @@ test('het motief staat 4 bij 4 op de pagina, precies zoals de vakjes in het plaa
   const { container } = render(<App />);
   kies(png('stof.png'));
   expect(await screen.findByText(/Eén motief is 16 steken breed en 16 rijen hoog/)).toBeTruthy();
-  expect(container.querySelectorAll('.voorbeeld use')).toHaveLength(16);
+  expect(container.querySelectorAll('.resultaat use')).toHaveLength(16);
   fireEvent.click(screen.getByRole('radio', { name: '30 steken' }));
   expect(screen.getByText(/Eén motief is 30 steken breed en 30 rijen hoog/)).toBeTruthy();
 });
@@ -235,8 +235,8 @@ test('het advies hangt af van de achterkant en elke techniek heeft een eigen tel
   expect(screen.getByText('Je telpatroon voor overlay mozaïek met negatieve steek')).toBeTruthy();
   expect(container.querySelectorAll('.telpatroon [data-steek=negatief]').length).toBeGreaterThan(0);
   expect(screen.getByText(/En zo de achterkant/)).toBeTruthy();
-  // Elke techniek die kan, laat één tegel zien; de negatieve steek ook de achterkant.
-  expect([...container.querySelectorAll('.technieken .soort')].map((s) => s.querySelectorAll('.tegel').length)).toEqual([1, 1, 2, 0]);
+  // Elke techniek die kan, laat het motief 3 bij 3 zien; de negatieve steek ook de achterkant.
+  expect([...container.querySelectorAll('.technieken .soort')].map((s) => s.querySelectorAll('use').length)).toEqual([9, 9, 18, 0]);
   expect(screen.getAllByText(/Kan niet: er zou een rij zijn met alleen lossen/)).toHaveLength(1);
 });
 

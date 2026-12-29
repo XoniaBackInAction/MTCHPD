@@ -10,9 +10,10 @@ import { reken } from './rekenen';
 import Stap from './Stap';
 import Telpatroon from './Telpatroon';
 import Uitvoering from './Uitvoering';
-import Voorbeeld, { Tegel } from './Voorbeeld';
+import Voorbeeld from './Voorbeeld';
 
 type Props = Readonly<{ variant: Variant; verspringt: boolean; kleuren: readonly Paletkleur[] }>;
+type Voorbeeldbeeld = Readonly<{ kant: string; vakjes: Vakjes; laaghoogte: number }>;
 type Stand = Mozaiekuitkomst | 'bezig' | 'mislukt';
 
 /** Waarom een techniek niet kan, of null als hij wel kan of nog wordt uitgerekend. */
@@ -61,15 +62,16 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
   const rijenPerMotief = mozaiek ? hoogteVan(mozaiek) : variant.rijen;
   const rijhoogte = gekozen === 'inset' ? VERHOUDING.inset : VERHOUDING.overlay;
 
-  /** Eén motief zoals het er in deze techniek uitziet. Bij de negatieve steek ook de achterkant, want daar kies je hem voor. */
+  /** Het motief zoals het er in deze techniek uitziet. Bij de negatieve steek ook de achterkant, want daar kies je hem voor. */
   const tegels = useMemo(() => {
-    const maak = (t: Techniek): readonly (readonly [string, Vakjes])[] => {
-      if (t === 'standaard') return [['', variant.vakjes]];
+    const maak = (t: Techniek): readonly Voorbeeldbeeld[] => {
+      if (t === 'standaard') return [{ kant: '', vakjes: heelMotief(variant.vakjes, verspringt), laaghoogte: variant.rijen }];
       const s = t === 'inset' ? inset : overlay;
       if (typeof s !== 'object' || !s.mozaiek) return [];
       const m = s.mozaiek;
-      const voor = alsMotief(m).slice(0, hoogteVan(m));
-      return t === 'overlay-negatief' ? [['Voorkant', voor], ['Achterkant', achterkant(maakNegatief(m)).slice(0, hoogteVan(m))]] : [['', voor]];
+      const laaghoogte = hoogteVan(m);
+      const voor = { kant: '', vakjes: alsMotief(m), laaghoogte };
+      return t === 'overlay-negatief' ? [{ ...voor, kant: 'Voorkant' }, { kant: 'Achterkant', vakjes: achterkant(maakNegatief(m)), laaghoogte }] : [voor];
     };
     return new Map(TECHNIEKEN.map((t) => [t.id, maak(t.id)]));
   }, [variant, verspringt, overlay, inset]);
@@ -100,9 +102,17 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
                   {klaar && advies === t.id && <em className="best">Past het best</em>}
                 </span>
                 <span className="tegels">
-                  {tegels.get(t.id)!.map(([kant, vakjes]) => (
+                  {tegels.get(t.id)!.map(({ kant, vakjes, laaghoogte }) => (
                     <span key={kant}>
-                      <Tegel vakjes={vakjes} kleuren={kleuren} rijhoogte={t.id === 'standaard' ? 1 : t.id === 'inset' ? VERHOUDING.inset : VERHOUDING.overlay} />
+                      <Voorbeeld
+                        vakjes={vakjes}
+                        verspringt={false}
+                        kleuren={kleuren}
+                        rijhoogte={t.id === 'standaard' ? 1 : t.id === 'inset' ? VERHOUDING.inset : VERHOUDING.overlay}
+                        laaghoogte={laaghoogte}
+                        keer={3}
+                        naam=""
+                      />
                       {kant}
                     </span>
                   ))}
