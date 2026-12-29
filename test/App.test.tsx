@@ -19,7 +19,7 @@ test('de homepage heeft alle onderdelen', () => {
   expect(screen.getByText('In de maak')).toBeTruthy();
   expect(screen.getByText('De site is nog in de maak. Een patroon dat zich herhaalt, kun je hieronder al omzetten.')).toBeTruthy();
   expect(screen.getByRole('img', { name: /bloemmotief in vier kleuren/ })).toBeTruthy();
-  expect(screen.getAllByRole('listitem')).toHaveLength(5);
+  expect(document.querySelectorAll('.uitleg li')).toHaveLength(5);
 });
 
 test('de homepage noemt de breedtes en het maximale aantal kleuren', () => {

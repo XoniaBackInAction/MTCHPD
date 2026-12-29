@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { leesBestand } from './leesBestand';
 import Motief from './Motief';
 import { reken } from './rekenen';
+import Stap, { Overzicht } from './Stap';
 import type { Uitkomst } from './domein/lezen';
 
 const SOORTEN_BESTAND = ['image/jpeg', 'image/png', 'image/webp'];
@@ -59,8 +60,9 @@ export default function Patroonmaker() {
   const kader = plaatje?.uitkomst?.kader;
 
   return (
-    <section className="maker">
-      <h2>Maak je patroon</h2>
+    <div className="maker">
+      <Overzicht />
+      <Stap nr={1} kop={<h2>Maak je patroon</h2>}>
       <fieldset className="soorten">
         <legend>Wat voor plaatje heb je?</legend>
         <label className="soort">
@@ -102,7 +104,12 @@ export default function Patroonmaker() {
             )}
           </div>
           <figcaption role="status">
-            {plaatje.stand === 'zoeken' && 'We zoeken het stuk dat zich herhaalt. Dat duurt een paar tellen.'}
+            {plaatje.stand === 'zoeken' && (
+              <>
+                We zoeken het stuk dat zich herhaalt. Dat duurt een paar tellen.
+                <span className="bezig" />
+              </>
+            )}
             {plaatje.stand === 'gevonden' &&
               `Het stuk in het kader herhaalt zich. ${
                 plaatje.uitkomst!.verspringt ? 'Elke laag ligt een half motief opzij.' : 'De motieven staan recht boven elkaar.'
@@ -112,7 +119,8 @@ export default function Patroonmaker() {
       )}
       {plaatje?.stand === 'geen' && <p className="melding" role="alert">{GEEN_HERHALING}</p>}
       {plaatje?.stand === 'mislukt' && <p className="melding" role="alert">{REKENEN_MISLUKT}</p>}
+      </Stap>
       {plaatje?.uitkomst && <Motief key={plaatje.adres} uitkomst={plaatje.uitkomst} />}
-    </section>
+    </div>
   );
 }
