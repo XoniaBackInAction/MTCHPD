@@ -34,12 +34,12 @@ export default function Telpatroon({ patroon, kleuren }: Props) {
   const { rijen, herhaalVan } = patroon;
   const breed = rijen[0]!.steken.length;
   const hoog = rijen.length;
-  const metRijkleur = rijen[0]!.kleur !== null;
+  const metRijkleur = rijen[0]!.kleuren !== null;
   const tinten = grijstinten(patroon, kleuren);
   const metLetters = tinten.size > 2;
   const rechts = LINKS + breed * VAK;
   const onder = BOVEN + hoog * VAK;
-  const breedte = rechts + (metRijkleur ? 150 : LINKS);
+  const breedte = rechts + (metRijkleur ? 50 + 100 * Math.max(...rijen.map((r) => r.kleuren!.length)) : LINKS);
   const hoogte = onder + BOVEN;
   const x = (steek: number) => rechts - steek * VAK; // de linkerkant van steek 1, 2, 3
   const y = (rij: number) => onder - rij * VAK; // de bovenkant van rij 1, 2, 3
@@ -58,8 +58,9 @@ export default function Telpatroon({ patroon, kleuren }: Props) {
           rij.steken.map(({ kleur, soort }, s) => (
             <g key={`${r}-${s}`} transform={`translate(${x(s + 1)} ${y(r + 1)})`} data-steek={soort} data-kleur={KLEURLETTERS[kleur]}>
               <rect width={VAK} height={VAK} fill={tinten.get(kleur)} stroke="#8d929c" strokeWidth={0.8} />
-              {metLetters && <text x={VAK / 2} y={VAK / 2 + 4} fontSize={11}>{KLEURLETTERS[kleur]}</text>}
-              {TEKENS[soort] && <path d={TEKENS[soort]} fill="none" stroke="#000" strokeWidth={soort === 'losse' ? 1.6 : 3} strokeLinecap="round" />}
+              {/* Met een teken erbij schuift de letter naar de hoek, zodat je allebei goed kunt lezen. */}
+              {metLetters && (TEKENS[soort] ? <text x={18.5} y={21} fontSize={10} fontWeight={700}>{KLEURLETTERS[kleur]}</text> : <text x={VAK / 2} y={VAK / 2 + 4} fontSize={11}>{KLEURLETTERS[kleur]}</text>)}
+              {TEKENS[soort] && <path d={TEKENS[soort]} transform={metLetters ? 'translate(-2.5 -2.5) scale(.88)' : undefined} fill="none" stroke="#000" strokeWidth={soort === 'losse' ? 1.6 : 3} strokeLinecap="round" />}
             </g>
           )),
         )}
@@ -68,12 +69,13 @@ export default function Telpatroon({ patroon, kleuren }: Props) {
             <g key={r}>
               <text x={LINKS / 2 - 1} y={y(r + 1) + VAK / 2 + 5}>{rij.nummer}</text>
               <text x={rechts + LINKS / 2 + 1} y={y(r + 1) + VAK / 2 + 5}>{rij.nummer}</text>
-              {rij.kleur !== null && (
-                <>
-                  <rect x={rechts + 36} y={y(r + 1) + 3} width={24} height={VAK - 6} fill={tinten.get(rij.kleur)} stroke="#333" />
-                  <text x={rechts + 66} y={y(r + 1) + VAK / 2 + 5} textAnchor="start" fontWeight={500}>{kleuren[rij.kleur]!.naam}</text>
-                </>
-              )}
+              {rij.kleuren?.map((kleur, i) => (
+                <g key={kleur} transform={`translate(${rechts + 36 + 100 * i} ${y(r + 1)})`}>
+                  <rect y={3} width={24} height={VAK - 6} fill={tinten.get(kleur)} stroke="#333" />
+                  {metLetters && <text x={12} y={VAK / 2 + 4} fontSize={11}>{KLEURLETTERS[kleur]}</text>}
+                  <text x={30} y={VAK / 2 + 5} textAnchor="start" fontWeight={500}>{kleuren[kleur]!.naam}</text>
+                </g>
+              ))}
             </g>
           ))}
         </g>

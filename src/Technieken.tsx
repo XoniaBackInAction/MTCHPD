@@ -22,7 +22,7 @@ function waaromNiet(stand: Stand, steken: number): string | null {
   if (stand === 'mislukt') return 'Het rekenen is niet gelukt.';
   switch (stand.reden) {
     case null: return null;
-    case 'kleuren': return 'Kan niet: je motief heeft meer dan 2 kleuren.';
+    case 'kleuren': return 'Kan niet: je motief heeft te veel kleuren.';
     case 'lossen': return 'Kan niet: er zou een rij zijn met alleen lossen.';
     case 'verschil': return `Lukt niet op ${steken} steken: je motief is dan niet te herkennen.${steken < 44 ? ' Kies hierboven 44 steken, misschien lukt het dan wel.' : ''}`;
   }
@@ -46,7 +46,7 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
 
   const standVan = (t: Techniek): Stand | null => (t === 'standaard' ? null : t === 'inset' ? inset : overlay);
   const klaar = overlay !== 'bezig';
-  const advies = adviseer(klaar && overlay !== 'mislukt' && overlay.reden === null, zietAchterkant);
+  const advies = adviseer(klaar && overlay !== 'mislukt' && overlay.reden === null && !overlay.grof, zietAchterkant, new Set(variant.vakjes.flat()).size);
   const gekozen = keuze ?? advies;
   const stand = standVan(gekozen);
   const mozaiek = stand && typeof stand === 'object' ? stand.mozaiek : null;
@@ -99,6 +99,9 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
                 <span>
                   <strong>{t.naam}</strong> <span>{t.uitleg}</span> {s === 'bezig' && <em>Even rekenen</em>}
                   {niet && <em className="niet">{niet}</em>}
+                  {s && typeof s === 'object' && s.mozaiek && s.grof && (
+                    <em className="grof">Je motief wordt hier grover. Kijk in het voorbeeld of je het mooi vindt.{variant.steken < 44 && ' Op 44 steken wordt het fijner.'}</em>
+                  )}
                   {klaar && advies === t.id && <em className="best">Past het best</em>}
                 </span>
                 <span className="tegels">
@@ -123,7 +126,7 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
         </fieldset>
         {!keuze && !klaar && (
           <p role="status">
-            We zoeken uit welke techniek het best past. Dat duurt een paar tellen.
+            We zoeken uit welke techniek het best past. Dat duurt een paar tellen, en met veel kleuren wat langer.
             <span className="bezig" />
           </p>
         )}
@@ -141,7 +144,7 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
                 {gekozen === 'overlay-negatief' && (
                   <figure className="klein-beeld">
                     <Voorbeeld vakjes={achterkant(patroon)} verspringt={false} kleuren={kleuren} rijhoogte={rijhoogte} laaghoogte={rijenPerMotief} naam="De achterkant" />
-                    <figcaption>En zo de achterkant: hetzelfde motief, met de kleuren omgekeerd.</figcaption>
+                    <figcaption>{mozaiek.kleuren.length > 2 ? 'En zo de achterkant: motief en achtergrond ruilen daar van plaats.' : 'En zo de achterkant: hetzelfde motief, met de kleuren omgekeerd.'}</figcaption>
                   </figure>
                 )}
               </>

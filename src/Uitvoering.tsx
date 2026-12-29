@@ -60,7 +60,10 @@ function Tapestry({ patroon, kleuren }: Omit<Props, 'techniek'>) {
 function Mozaiek({ techniek, patroon, kleuren }: Props & { techniek: Exclude<Techniek, 'standaard'> }) {
   const { rijen, herhaalVan, herhaalTot } = patroon;
   const steken = rijen[0]!.steken.length;
-  const naam = (rij: number) => kleuren[rijen[rij - 1]!.kleur!]!.naam;
+  const veel = rijen.some((r) => r.kleuren!.length > 1);
+  /** De kleuren van een soort rij. Rij 1 staat voor de oneven rijen, rij 2 voor de even rijen. */
+  const naam = (rij: 1 | 2) =>
+    [...new Set(rijen.filter((r) => r.nummer % 2 === rij % 2).flatMap((r) => r.kleuren!))].sort((a, b) => a - b).map((k) => kleuren[k]!.naam).join(' en ');
   const inset = techniek === 'inset';
   return (
     <>
@@ -68,7 +71,7 @@ function Mozaiek({ techniek, patroon, kleuren }: Props & { techniek: Exclude<Tec
         {[...grijstinten(patroon, kleuren)].reverse().map(([k, tint]) => (
           <li key={k}>
             <span className="staal" style={{ background: tint }} />
-            {tint === 'rgb(255 255 255)' ? 'Wit' : 'Grijs'} vakje: {kleuren[k]!.naam}
+            {veel ? `Vakje met ${KLEURLETTERS[k]}` : `${tint === 'rgb(255 255 255)' ? 'Wit' : 'Grijs'} vakje`}: {kleuren[k]!.naam}
           </li>
         ))}
         {BETEKENIS[techniek].map(([soort, uitleg]) => (
@@ -83,24 +86,33 @@ function Mozaiek({ techniek, patroon, kleuren }: Props & { techniek: Exclude<Tec
         ))}
       </ul>
       <p>
-        De kleur van een vakje is wat je straks ziet. Met welke kleur je de rij haakt, staat rechts. Een stokje valt over de
+        De kleur van een vakje is wat je straks ziet. Met welke {veel ? 'kleuren' : 'kleur'} je de rij haakt, staat rechts. Een stokje valt over de
         rij eronder, dus een vakje krijgt soms pas zijn goede kleur als de volgende rij af is.
       </p>
       <h4>Zo haak je het</h4>
       <ol className="uitvoering">
         <li>
-          Rij 1, {naam(1)}: zet {steken} vasten op voor elk motief dat je naast elkaar wilt, plus 2 kantsteken. Voor 2 motieven zijn
+          Rij 1{veel ? '' : `, ${naam(1)}`}: zet {steken} vasten op voor elk motief dat je naast elkaar wilt, plus 2 kantsteken. Voor 2 motieven zijn
           dat er {steken * 2 + 2}. De eerste en laatste steek van elke rij is altijd een gewone vaste.
         </li>
         {inset ? (
           <>
-            <li>Elke rij van het telpatroon haak je heen en terug in dezelfde kleur. Heen volg je het telpatroon van rechts naar links.</li>
+            <li>Elke rij van het telpatroon haak je heen en terug in dezelfde {veel ? 'kleuren' : 'kleur'}. Heen volg je het telpatroon van rechts naar links.</li>
             <li>Terug haak je een vaste op elke vaste en op elk stokje. Boven lossen haak je weer evenveel lossen.</li>
           </>
         ) : (
-          <li>Haak elke rij van rechts naar links, met de goede kant naar je toe. Je keert het werk niet. Begin elke rij rechts met een nieuwe draad en hecht links af.</li>
+          <li>Haak elke rij van rechts naar links, met de goede kant naar je toe. Je keert het werk niet. Begin elke rij rechts met {veel ? 'nieuwe draden' : 'een nieuwe draad'} en hecht links af.</li>
         )}
         <li>De kleuren wisselen per rij: oneven rijen zijn {naam(1)}, even rijen {naam(2)}.</li>
+        {veel && (
+          <>
+            <li>
+              Staan er rechts meer kleuren bij een rij, dan wissel je binnen de rij. Leg de kleur die je niet gebruikt op de rij eronder en
+              haak eroverheen, zoals bij tapestry.
+            </li>
+            <li>Staat er in een vakje een kleur die niet bij de rij hoort, haak dan door met de draad die je in je hand hebt. In de volgende rij komt er een stokje overheen.</li>
+          </>
+        )}
         <li>
           Haak rij 1 en 2, onder de extra dikke lijn, één keer. Haak daarna rij {herhaalVan} tot en met {herhaalTot} zo vaak als je motieven
           boven elkaar wilt. In elke rij haak je steek 1 tot en met {steken} steeds opnieuw.

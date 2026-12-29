@@ -217,12 +217,13 @@ test('alle vier de technieken staan in het menu, met één advies', async () => 
   expect(await screen.findAllByText('Past het best')).toHaveLength(1);
 });
 
-test('op 16 steken past overlay niet: de site zegt waarom en raadt tapestry aan', async () => {
+test('op 16 steken wordt overlay grof: de site waarschuwt, raadt tapestry aan en laat je zelf kiezen', async () => {
   render(<App />);
   kies(png('stof.png'));
-  expect((await screen.findAllByText(/Lukt niet op 16 steken/)).length).toBeGreaterThan(0);
+  expect((await screen.findAllByText(/Je motief wordt hier grover/, {}, { timeout: 10_000 })).length).toBeGreaterThan(0);
   expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Tapestry/ }).checked).toBe(true);
-  expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Overlay mozaïek Vasten/ }).disabled).toBe(true);
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Overlay mozaïek Vasten/ }).disabled).toBe(false);
+  expect(await screen.findByText(/Lukt niet op 16 steken/, {}, { timeout: 10_000 })).toBeTruthy(); // inset, daar blijft te weinig over
 });
 
 test('het advies hangt af van de achterkant en elke techniek heeft een eigen telpatroon', async () => {

@@ -9,7 +9,7 @@ test('tapestry: rij 1 is onderaan en steek 1 is rechts', () => {
   const { rijen, herhaalVan, herhaalTot } = maakTapestry(MOTIEF);
   expect(rijen.map((r) => r.nummer)).toEqual([1, 2]);
   expect(rijen.map((r) => r.steken.map((s) => s.kleur).join(''))).toEqual(['2210', '1000']);
-  expect(rijen.every((r) => r.kleur === null && r.steken.every((s) => s.soort === 'vaste'))).toBe(true);
+  expect(rijen.every((r) => r.kleuren === null && r.steken.every((s) => s.soort === 'vaste'))).toBe(true);
   expect([herhaalVan, herhaalTot]).toEqual([1, 2]);
 });
 

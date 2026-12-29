@@ -202,6 +202,7 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 .keuzes :is(input, select):focus-visible { outline: 3px solid var(--oker); outline-offset: 2px; }
 
 .soort em.niet { background: none; padding: 0; color: var(--framboos); }
+.soort em.grof { background: none; padding: 0; color: #7a5200; }
 .soort em.best { background: var(--oker); }
 .stap .naast + p, .stap .soorten + p { margin-top: 1rem; }
 .stap h4 { margin-top: 1.75rem; font-size: 1.2rem; font-weight: 700; }

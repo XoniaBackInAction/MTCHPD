@@ -71,18 +71,23 @@ export function schatMozaiek({ rijen: patroonrijen, herhaalVan, herhaalTot }: Te
   const totaal = begin + rijen + 1;
   for (let r = 0; r < totaal; r++) {
     const rij = patroonrijen[r < begin ? r : begin + ((r - begin) % n)]!;
-    const aantal = (soort: Steek) => rij.steken.filter((s) => s.soort === soort).length * breed;
-    const lossen = aantal('losse');
-    const vasten = steken - aantal('stokje') - aantal('negatief') - lossen;
-    let m = aantal('stokje') * STOKJE + aantal('negatief') * NEGATIEF + vasten * VASTE + lossen * LOSSE;
-    // Bij inset is elke rij heen en terug: terug een vaste op elke steek en lossen boven de lossen.
-    m += inset ? (steken - lossen) * VASTE + lossen * LOSSE + OMHOOG : DRAADEINDEN;
-    meters.set(rij.kleur!, (meters.get(rij.kleur!) ?? 0) + m);
+    // Elke kleur in de rij: zijn eigen steken, en over de steken van de andere kleuren loopt hij mee.
+    for (const kleur of rij.kleuren!) {
+      const kant = kleur === rij.kleuren![0] ? 2 : 0; // de kantsteken
+      const aantal = (soort: Steek) => rij.steken.filter((s) => s.soort === soort && s.draad === kleur).length * breed;
+      const lossen = aantal('losse');
+      const eigen = rij.steken.filter((s) => s.draad === kleur).length * breed + kant;
+      const vasten = eigen - aantal('stokje') - aantal('negatief') - lossen;
+      let m = aantal('stokje') * STOKJE + aantal('negatief') * NEGATIEF + vasten * VASTE + lossen * LOSSE + (steken - eigen) * MEELOPEN;
+      // Bij inset is elke rij heen en terug: terug een vaste op elke steek en lossen boven de lossen.
+      m += inset ? (eigen - lossen) * VASTE + lossen * LOSSE + (steken - eigen) * MEELOPEN + OMHOOG : DRAADEINDEN;
+      meters.set(kleur, (meters.get(kleur) ?? 0) + m);
+    }
   }
   if (inset) for (const [kleur, m] of meters) meters.set(kleur, m + DRAADEINDEN);
   return {
     meters: metExtra(meters),
-    opzetkleur: patroonrijen[0]!.kleur!,
+    opzetkleur: patroonrijen[0]!.kleuren![0]!,
     steken,
     rijen: totaal,
     breedCm: Math.round(steken * STEEK_BREED),
