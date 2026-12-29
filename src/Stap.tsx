@@ -62,20 +62,33 @@ const STAPPEN: readonly Stapgegevens[] = [
   },
 ];
 
-/** Eén stap als lint met een pijlpunt: de naam op een kaartje, het icoon in het midden, het nummer in de punt. */
-function Lint({ nr, uitleg }: Readonly<{ nr: number; uitleg?: boolean }>) {
+// De draden op de bol: vijf bundels, elk een vijfde slag gedraaid.
+const WIKKELS = [0, 72, 144, 216, 288];
+const DRADEN = [26, 31, 36, 41, 46].map((d) => `M${50 - d * 0.62} ${50 - d * 0.9}Q50 ${50 - d * 1.12} ${50 + d * 0.95} ${50 - d * 0.62}`).join('');
+
+/** Eén stap als bol wol: het icoon in het midden, nummer en naam eronder, en een draad naar de volgende bol. */
+function Bol({ nr, uitleg }: Readonly<{ nr: number; uitleg?: boolean }>) {
   const stap = STAPPEN[nr - 1]!;
   return (
     <>
-      <span className="strook" />
-      <span className="vouw" />
-      <strong className="stapnaam">{stap.naam}</strong>
-      <span className="paneel">
-        <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+      {nr < STAPPEN.length && (
+        <svg className="draad" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 18C15 26 35 22 45 10S75 0 100 10" vectorEffect="non-scaling-stroke" />
+        </svg>
+      )}
+      <span className="bol">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="48" />
+          {WIKKELS.map((hoek) => (
+            <path key={hoek} d={DRADEN} transform={`rotate(${hoek} 50 50)`} />
+          ))}
+        </svg>
+        <svg className="icoon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
           {stap.icoon}
         </svg>
       </span>
       <span className="nummer" aria-hidden="true">{`0${nr}`}</span>
+      <strong className="stapnaam">{stap.naam}</strong>
       {uitleg && <span className="stapuitleg">{stap.uitleg}</span>}
     </>
   );
@@ -86,12 +99,10 @@ export function Overzicht() {
   return (
     <section className="overzicht">
       <h2>In vijf stappen naar je patroon</h2>
-      <ol className="linten">
+      <ol className="bollen">
         {STAPPEN.map(({ naam }, i) => (
           <li key={naam} data-stap={i + 1}>
-            <span className="lint">
-              <Lint nr={i + 1} uitleg />
-            </span>
+            <Bol nr={i + 1} uitleg />
           </li>
         ))}
       </ol>
@@ -102,19 +113,17 @@ export function Overzicht() {
 /** De balk boven een stap: alleen waar je bent is in kleur, de andere stappen zijn zwart-wit. */
 function Voortgang({ nu }: Readonly<{ nu: number }>) {
   return (
-    <ol className="linten voortgang" aria-label="Stappen">
+    <ol className="bollen voortgang" aria-label="Stappen">
       {STAPPEN.map(({ naam }, i) => {
         const nr = i + 1;
         return (
           <li key={naam} className={nr === nu ? 'nu' : undefined} data-stap={nr} aria-current={nr === nu ? 'step' : undefined}>
             {nr < nu ? (
-              <a className="lint" href={`#stap-${nr}`}>
-                <Lint nr={nr} />
+              <a href={`#stap-${nr}`}>
+                <Bol nr={nr} />
               </a>
             ) : (
-              <span className="lint">
-                <Lint nr={nr} />
-              </span>
+              <Bol nr={nr} />
             )}
           </li>
         );
