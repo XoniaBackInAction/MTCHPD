@@ -13,7 +13,7 @@ export function licht(code: string): string {
 }
 
 // Het teken in een vakje. Een vaste heeft geen teken.
-const TEKENS: Record<Steek, string> = {
+export const TEKENS: Record<Steek, string> = {
   vaste: '',
   stokje: 'M6 6L18 18M18 6L6 18',
   negatief: 'M6 12H18',
@@ -41,7 +41,7 @@ export default function Telpatroon({ patroon, kleuren }: Props) {
   const kijker = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (kijker.current) kijker.current.scrollLeft = kijker.current.scrollWidth;
-  }, [breed]);
+  }, [breedte]);
 
   return (
     <div className="telpatroon" ref={kijker} tabIndex={0} role="group" aria-label="Telpatroon, schuif opzij om alles te zien">

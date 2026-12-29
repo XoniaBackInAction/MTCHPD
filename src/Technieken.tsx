@@ -1,66 +1,122 @@
-import { useMemo, useState } from 'react';
-import { KLEURLETTERS, type Paletkleur } from './domein/kleuren';
+import { useEffect, useMemo, useState } from 'react';
+import type { Paletkleur } from './domein/kleuren';
 import type { Variant } from './domein/lezen';
-import { TECHNIEKEN, type Techniek } from './domein/technieken';
-import { langsteMeeloop, maakTapestry } from './domein/telpatroon';
+import { VERHOUDING, achterkant, alsMotief, maakInset, maakNegatief, maakOverlay, type Mozaiekuitkomst } from './domein/mozaiek';
+import { TECHNIEKEN, adviseer, type Techniek } from './domein/technieken';
+import { maakTapestry, type Telpatroon as Patroon } from './domein/telpatroon';
 import { heelMotief } from './domein/vakjes';
 import Garen from './Garen';
-import Telpatroon, { licht } from './Telpatroon';
+import { reken } from './rekenen';
+import Telpatroon from './Telpatroon';
+import Uitvoering from './Uitvoering';
+import Voorbeeld from './Voorbeeld';
 
 type Props = Readonly<{ variant: Variant; verspringt: boolean; kleuren: readonly Paletkleur[] }>;
+type Stand = Mozaiekuitkomst | 'bezig' | 'mislukt';
 
-/** De techniek kiezen en het telpatroon bekijken. */
+/** Waarom een techniek niet kan, of null als hij wel kan of nog wordt uitgerekend. */
+function waaromNiet(stand: Stand, steken: number): string | null {
+  if (stand === 'bezig') return null;
+  if (stand === 'mislukt') return 'Het rekenen is niet gelukt.';
+  switch (stand.reden) {
+    case null: return null;
+    case 'kleuren': return 'Kan niet: je motief heeft meer dan 2 kleuren.';
+    case 'lossen': return 'Kan niet: er zou een rij zijn met alleen lossen.';
+    case 'verschil': return `Lukt niet op ${steken} steken: je motief is dan niet te herkennen.${steken < 44 ? ' Kies hierboven 44 steken, misschien lukt het dan wel.' : ''}`;
+  }
+}
+
+/** De techniek kiezen en het telpatroon bekijken. Elke techniek heeft een eigen telpatroon. */
 export default function Technieken({ variant, verspringt, kleuren }: Props) {
-  const [gekozen, setGekozen] = useState<Techniek>('standaard');
-  const advies: Techniek = 'standaard';
-  const patroon = useMemo(() => maakTapestry(heelMotief(variant.vakjes, verspringt)), [variant, verspringt]);
-  const gebruikt = [...new Set(variant.vakjes.flat())].sort();
-  const { steken } = variant;
-  const rijen = patroon.rijen.length;
+  const [keuze, setKeuze] = useState<Techniek | null>(null);
+  const [zietAchterkant, setZietAchterkant] = useState(false);
+  const [overlay, setOverlay] = useState<Stand>('bezig');
+  const [inset, setInset] = useState<Stand>('bezig');
+
+  useEffect(() => {
+    let telt = true;
+    for (const [techniek, zet] of [['overlay', setOverlay], ['inset', setInset]] as const) {
+      zet('bezig');
+      reken('maakMozaiek', variant, techniek).then((u) => telt && zet(u), () => telt && zet('mislukt'));
+    }
+    return () => void (telt = false);
+  }, [variant]);
+
+  const standVan = (t: Techniek): Stand | null => (t === 'standaard' ? null : t === 'inset' ? inset : overlay);
+  const klaar = overlay !== 'bezig';
+  const advies = adviseer(klaar && overlay !== 'mislukt' && overlay.reden === null, zietAchterkant);
+  const gekozen = keuze ?? advies;
+  const stand = standVan(gekozen);
+  const mozaiek = stand && typeof stand === 'object' ? stand.mozaiek : null;
+
+  const patroon = useMemo((): Patroon | null => {
+    if (gekozen === 'standaard') return maakTapestry(heelMotief(variant.vakjes, verspringt));
+    if (!mozaiek) return null;
+    return { overlay: maakOverlay, 'overlay-negatief': maakNegatief, inset: maakInset }[gekozen](mozaiek);
+  }, [gekozen, mozaiek, variant, verspringt]);
+
+  // Bij een oneven aantal rijen staat het motief twee keer in het telpatroon, bij verspringen ook.
+  const rijenPerMotief = mozaiek ? mozaiek.vakjes.length / (verspringt || (variant.rijen % 2 && mozaiek.vakjes.length === 2 * variant.rijen) ? 2 : 1) : variant.rijen;
+  const rijhoogte = gekozen === 'inset' ? VERHOUDING.inset : VERHOUDING.overlay;
 
   return (
     <>
       <section className="stap">
         <h3>Kies je techniek</h3>
-        <fieldset className="soorten">
-          <legend>Hoe wil je het haken?</legend>
-          {TECHNIEKEN.map((t) => (
-            <label className="soort" key={t.id}>
-              <input type="radio" name="techniek" checked={gekozen === t.id} disabled={t.komtLater} onChange={() => setGekozen(t.id)} />
-              <span>
-                <strong>{t.naam}</strong> <span>{t.uitleg}</span> {t.komtLater && <em>Komt later</em>}
-                {advies === t.id && <em className="best">Past het best</em>}
-              </span>
+        <fieldset className="vraag">
+          <legend>Zie je straks ook de achterkant, zoals bij een sjaal of deken?</legend>
+          {[false, true].map((ja) => (
+            <label key={String(ja)}>
+              <input type="radio" name="achterkant" checked={zietAchterkant === ja} onChange={() => setZietAchterkant(ja)} />
+              {ja ? 'Ja' : 'Nee'}
             </label>
           ))}
         </fieldset>
+        <fieldset className="soorten">
+          <legend>Hoe wil je het haken?</legend>
+          {TECHNIEKEN.map((t) => {
+            const s = standVan(t.id);
+            const niet = s && waaromNiet(s, variant.steken);
+            return (
+              <label className="soort" key={t.id}>
+                <input type="radio" name="techniek" checked={gekozen === t.id} disabled={s === 'bezig' || Boolean(niet)} onChange={() => setKeuze(t.id)} />
+                <span>
+                  <strong>{t.naam}</strong> <span>{t.uitleg}</span> {s === 'bezig' && <em>Even rekenen</em>}
+                  {niet && <em className="niet">{niet}</em>}
+                  {klaar && advies === t.id && <em className="best">Past het best</em>}
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
       </section>
-      <section className="stap">
-        <h3>Je telpatroon</h3>
-        <p>Begin rechtsonder. Lees elke rij van rechts naar links, en de rijen van onder naar boven.</p>
-        <Telpatroon patroon={patroon} kleuren={kleuren} />
-        <ul className="legenda">
-          {gebruikt.map((k) => (
-            <li key={k}>
-              <span className="staal" style={{ background: licht(kleuren[k]!.code) }} />
-              {KLEURLETTERS[k]}: een vaste in {kleuren[k]!.naam}
-            </li>
-          ))}
-        </ul>
-        <h4>Zo haak je het</h4>
-        <ol className="uitvoering">
-          <li>Zet {steken} vasten op voor elk motief dat je naast elkaar wilt. Voor 2 motieven zijn dat er {steken * 2}.</li>
-          <li>Haak elke rij van rechts naar links, met de goede kant naar je toe. Je keert het werk niet. Begin elke rij rechts met nieuwe draden en hecht links af.</li>
-          <li>Leg de kleur die je niet gebruikt op de rij eronder en haak eroverheen. Zo zit hij in je steken verstopt.</li>
-          <li>Wisselen van kleur: haak de laatste vaste tot er 2 lussen op je naald staan en haal de nieuwe kleur daardoorheen.</li>
-          <li>Haak steek 1 tot en met {steken} steeds opnieuw tot de rij af is. Na rij {rijen} begin je weer bij rij 1.</li>
-        </ol>
-        <p>
-          Een draad loopt hooguit {langsteMeeloop(patroon)} steken achter elkaar mee. Trek hem niet strak, anders trekt je
-          werk krom. Haak eerst een proeflapje.
-        </p>
-      </section>
-      <Garen patroon={patroon} rijenPerMotief={variant.rijen} kleuren={kleuren} />
+      {!keuze && !klaar && <p className="stap" role="status">We zoeken uit welke techniek het best past. Dat duurt een paar tellen.</p>}
+      {patroon && (keuze || klaar) && (
+        <>
+          <section className="stap">
+            <h3>Je telpatroon voor {TECHNIEKEN.find((t) => t.id === gekozen)!.naam.toLowerCase()}</h3>
+            {mozaiek && (
+              <>
+                <p>Bij deze techniek vallen de steken anders. Daarom krijgt je motief een eigen telpatroon.</p>
+                <figure className="klein-beeld">
+                  <Voorbeeld vakjes={alsMotief(mozaiek)} verspringt={false} kleuren={kleuren} rijhoogte={rijhoogte} laaghoogte={rijenPerMotief} naam="De voorkant" />
+                  <figcaption>Zo wordt de voorkant ongeveer, 4 bij 4.</figcaption>
+                </figure>
+                {gekozen === 'overlay-negatief' && (
+                  <figure className="klein-beeld">
+                    <Voorbeeld vakjes={achterkant(patroon)} verspringt={false} kleuren={kleuren} rijhoogte={rijhoogte} laaghoogte={rijenPerMotief} naam="De achterkant" />
+                    <figcaption>En zo de achterkant: hetzelfde motief, met de kleuren omgekeerd.</figcaption>
+                  </figure>
+                )}
+              </>
+            )}
+            <p>Begin rechtsonder. Lees elke rij van rechts naar links, en de rijen van onder naar boven.</p>
+            <Telpatroon patroon={patroon} kleuren={kleuren} />
+            <Uitvoering techniek={gekozen} patroon={patroon} kleuren={kleuren} />
+          </section>
+          <Garen techniek={gekozen} patroon={patroon} rijenPerMotief={rijenPerMotief} kleuren={kleuren} />
+        </>
+      )}
     </>
   );
 }

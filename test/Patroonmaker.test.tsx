@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import App from '../src/App';
 import { leesBestand } from '../src/leesBestand';
-import { STER, teken, vakplaatje } from './patronen';
+import { STER, patroon, teken, vakplaatje } from './patronen';
 
 // Alleen een echte browser kan een bestand openen. Hier zegt de naam wat erin staat.
 vi.mock('../src/leesBestand', () => ({ leesBestand: vi.fn() }));
@@ -13,6 +13,17 @@ vi.mock('../src/domein/lezen', async (echt) => {
   const bewaard = new Map<unknown, unknown>();
   return { ...module, leesPlaatje: (b: never) => bewaard.has(b) ? bewaard.get(b) : bewaard.set(b, module.leesPlaatje(b)).get(b) };
 });
+vi.mock('../src/domein/mozaiek', async (echt) => {
+  const module = await echt<typeof import('../src/domein/mozaiek')>();
+  const bewaard = new Map<string, unknown>();
+  const maakMozaiek: typeof module.maakMozaiek = (v, t) => {
+    const sleutel = t + JSON.stringify(v.vakjes);
+    if (!bewaard.has(sleutel)) bewaard.set(sleutel, module.maakMozaiek(v, t));
+    return bewaard.get(sleutel) as never;
+  };
+  return { ...module, maakMozaiek };
+});
+const BLOEMEN = patroon('bloemen recht').beeld();
 const STOF = vakplaatje(STER, { '#': [20, 20, 20], '.': [255, 255, 255] }, 5);
 // Vier kleuren in elke rij.
 const BONT = vakplaatje(
@@ -28,7 +39,7 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn();
   vi.mocked(leesBestand).mockImplementation(async (bestand) => {
     const { name } = bestand as File;
-    return name.startsWith('kapot') ? null : name.startsWith('effen') ? EFFEN : name.startsWith('bont') ? BONT : STOF;
+    return name.startsWith('kapot') ? null : name.startsWith('effen') ? EFFEN : name.startsWith('bont') ? BONT : name.startsWith('bloemen') ? BLOEMEN : STOF;
   });
 });
 
@@ -181,13 +192,34 @@ test('alle vier de technieken staan in het menu, met één advies', async () => 
   expect([...menu.querySelectorAll('strong')].map((s) => s.textContent)).toEqual([
     'Tapestry', 'Overlay mozaïek', 'Overlay mozaïek met negatieve steek', 'Inset mozaïek',
   ]);
-  expect(screen.getAllByText('Past het best')).toHaveLength(1);
+  expect(await screen.findAllByText('Past het best')).toHaveLength(1);
+});
+
+test('op 16 steken past overlay niet: de site zegt waarom en raadt tapestry aan', async () => {
+  render(<App />);
+  kies(png('stof.png'));
+  expect((await screen.findAllByText(/Lukt niet op 16 steken/)).length).toBeGreaterThan(0);
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Tapestry/ }).checked).toBe(true);
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: /^Overlay mozaïek Vasten/ }).disabled).toBe(true);
+});
+
+test('het advies hangt af van de achterkant en elke techniek heeft een eigen telpatroon', async () => {
+  const { container } = render(<App />);
+  kies(png('bloemen.png'));
+  await screen.findByText('Je telpatroon voor overlay mozaïek', {}, { timeout: 25_000 });
+  expect(container.querySelectorAll('.telpatroon [data-steek=stokje]').length).toBeGreaterThan(0);
+  expect(container.querySelectorAll('.telpatroon [data-steek=negatief]')).toHaveLength(0);
+  fireEvent.click(screen.getByRole('radio', { name: 'Ja' }));
+  expect(screen.getByText('Je telpatroon voor overlay mozaïek met negatieve steek')).toBeTruthy();
+  expect(container.querySelectorAll('.telpatroon [data-steek=negatief]').length).toBeGreaterThan(0);
+  expect(screen.getByText(/En zo de achterkant/)).toBeTruthy();
+  expect(screen.getAllByText(/Kan niet: er zou een rij zijn met alleen lossen/)).toHaveLength(1);
 });
 
 test('het telpatroon begint rechtsonder en is gelijk aan het motief', async () => {
   const { container } = render(<App />);
   kies(png('stof.png'));
-  await screen.findByText('Je telpatroon');
+  await screen.findByText('Je telpatroon voor tapestry');
   const plek = (g: Element) => g.getAttribute('transform')!.match(/[\d.]+/g)!.map(Number);
   const vakjes = [...container.querySelectorAll('.telpatroon [data-steek]')];
   expect(vakjes).toHaveLength(16 * 16);
@@ -213,7 +245,7 @@ test('een ongeschikt plaatje wordt afgekeurd met de reden', async () => {
   kies(png('bont.png'));
   const melding = await screen.findByRole('alert');
   expect(melding.textContent).toMatch(/niet geschikt, dus we maken er geen patroon van/);
-  expect(screen.queryByText('Je telpatroon')).toBeNull();
+  expect(screen.queryByText('Kies je techniek')).toBeNull();
   expect(melding.textContent).toMatch(/met 4 kleuren. Meer dan 3 kleuren in een rij is niet goed te haken/);
 });
 
