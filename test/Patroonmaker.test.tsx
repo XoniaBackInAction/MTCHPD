@@ -53,10 +53,29 @@ const kiezer = () => screen.getByLabelText<HTMLInputElement>(/^Kies een (ander )
 const gekozen = () => screen.findByAltText<HTMLImageElement>('Het plaatje dat je hebt gekozen');
 const kies = (bestand: File) => fireEvent.change(kiezer(), { target: { files: [bestand] } });
 
-test('de patroonmaker staat direct onder de opening', () => {
+test('de patroonmaker staat onder de opening, na het overzicht van de stappen', () => {
   render(<App />);
   const koppen = screen.getAllByRole('heading').map((kop) => kop.textContent);
-  expect(koppen.slice(0, 2)).toEqual(['Van eigen ontwerp naar eerste steek', 'Maak je patroon']);
+  expect(koppen.slice(0, 3)).toEqual(['Van eigen ontwerp naar eerste steek', 'In vijf stappen naar je patroon', 'Maak je patroon']);
+});
+
+test('voor je begint staan alle vijf de stappen bij elkaar', () => {
+  const { container } = render(<App />);
+  expect([...container.querySelectorAll('.overzicht strong')].map((el) => el.textContent)).toEqual(['Plaatje', 'Motief', 'Techniek', 'Telpatroon', 'Garen']);
+});
+
+test('de voortgangsbalk toont vijf stappen en waar je bent, en staat boven elke stap', async () => {
+  const { container } = render(<App />);
+  const nu = () => [...container.querySelectorAll('.voortgang [aria-current=step]')].map((li) => li.textContent);
+  expect([...container.querySelectorAll('.voortgang li')].map((li) => li.textContent)).toEqual(['Plaatje', 'Motief', 'Techniek', 'Telpatroon', 'Garen']);
+  expect(nu()).toEqual(['Plaatje']);
+  kies(png('stof.png'));
+  await screen.findByText('Hoeveel garen heb je nodig?', {}, { timeout: 25_000 });
+  expect(nu()).toEqual(['Plaatje', 'Motief', 'Techniek', 'Telpatroon', 'Garen']);
+  // Per balk is maar één stap in kleur.
+  for (const balk of container.querySelectorAll('.voortgang')) expect(balk.querySelectorAll('.nu')).toHaveLength(1);
+  // Een stap die je gehad hebt, is een link terug.
+  expect(container.querySelector('#stap-3 .voortgang a')!.getAttribute('href')).toBe('#stap-1');
 });
 
 test('rapport is gekozen', () => {

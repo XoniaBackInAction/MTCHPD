@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KLEURLETTERS, type Paletkleur } from './domein/kleuren';
 import { schatMozaiek, schatTapestry } from './domein/garen';
+import Stap from './Stap';
 import type { Techniek } from './domein/technieken';
 import type { Telpatroon } from './domein/telpatroon';
 
@@ -16,8 +17,7 @@ export default function Garen({ techniek, patroon, rijenPerMotief, kleuren }: Pr
   const goed = aantallen.every((n) => Number.isInteger(n) && n >= 1 && n <= MAX_KEER);
 
   return (
-    <section className="stap">
-      <h3>Hoeveel garen heb je nodig?</h3>
+    <Stap nr={5} kop={<h3>Hoeveel garen heb je nodig?</h3>}>
       <div className="aantallen">
         <label>
           Motieven naast elkaar
@@ -33,7 +33,7 @@ export default function Garen({ techniek, patroon, rijenPerMotief, kleuren }: Pr
       ) : (
         <p role="alert">Vul bij allebei een heel getal in van 1 tot en met {MAX_KEER}.</p>
       )}
-    </section>
+    </Stap>
   );
 }
 

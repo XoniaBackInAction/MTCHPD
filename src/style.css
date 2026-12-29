@@ -71,8 +71,7 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 }
 .lap figcaption { margin-top: 0.75rem; padding-right: var(--marge); font-size: 1rem; }
 
-.maker { padding: clamp(2.5rem, 6vw, 5rem) var(--marge); background: #fff; }
-.maker > p { margin-top: 1.5rem; max-width: 38rem; }
+.stap > p { margin-top: 1.5rem; max-width: 38rem; }
 .soorten {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 24rem));
@@ -82,7 +81,7 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
   border: 0;
 }
 .soorten legend { margin-bottom: 0.75rem; padding: 0; }
-.soort {
+.soort { background: #fff;
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
@@ -123,15 +122,65 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 /* De bestandskiezer zelf is onzichtbaar, maar blijft bereikbaar met het toetsenbord en een schermlezer. */
 .knop input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .knop input::file-selector-button { cursor: pointer; }
-.maker > .klein { margin-top: 0.6rem; font-size: 1rem; }
-.maker > .melding { margin-top: 1rem; font-weight: 650; color: var(--framboos); }
+#stap-1 > .klein { margin-top: 0.6rem; font-size: 1rem; }
+.stap > .melding { margin-top: 1rem; font-weight: 650; color: var(--framboos); }
 .gekozen { margin-top: 2rem; }
 .lijst { position: relative; display: inline-block; vertical-align: top; overflow: hidden; border-radius: 0.3rem; }
 .kader { position: absolute; border: 4px solid var(--oker); box-shadow: 0 0 0 200vmax rgb(230 239 237 / 0.6); }
 .gekozen img { display: block; max-width: 100%; max-height: 32rem; }
 .gekozen figcaption { margin-top: 0.75rem; max-width: 38rem; }
 
-.stap { margin-top: clamp(2.5rem, 5vw, 4rem); }
+/* Elke stap heeft een eigen kleur: --stap voor de balk, --tint voor de achtergrond. */
+[data-stap="1"] { --stap: var(--petrol); --op: #fff; --tint: #fff; }
+[data-stap="2"] { --stap: var(--oker); --op: var(--inkt); --tint: #fdf3dc; }
+[data-stap="3"] { --stap: var(--framboos); --op: #fff; --tint: #fbeaf0; }
+[data-stap="4"] { --stap: #d4622f; --op: #fff; --tint: #fff; }
+[data-stap="5"] { --stap: #4f7f3c; --op: #fff; --tint: #edf4e6; }
+
+.stap { position: relative; padding: clamp(2rem, 4vw, 3rem) var(--marge) clamp(3rem, 6vw, 5rem); background: var(--tint); }
+/* Een schulprandje boven elke stap, zoals een gehaakte rand. */
+.stap + .stap::before {
+  content: "";
+  position: absolute;
+  inset: -0.8rem 0 auto;
+  height: 0.85rem;
+  background: radial-gradient(circle at 50% 100%, var(--stap) 0.8rem, transparent 0.84rem) 50% 0 / 1.6rem 0.85rem repeat-x;
+}
+.stap + .stap { border-top: 0.3rem solid var(--stap); }
+
+.overzicht { padding: clamp(2rem, 4vw, 3rem) var(--marge); background: var(--lucht); }
+.overzicht ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; max-width: 72rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.overzicht .bol { width: 5rem; height: 5rem; margin: 0 0 1rem; }
+.overzicht .bol svg { width: 3rem; height: 3rem; }
+.overzicht strong { font-size: 1.25rem; }
+.overzicht p { margin-top: 0.25rem; max-width: 15rem; }
+
+.voortgang { display: flex; align-items: flex-start; max-width: 46rem; margin: 0 0 clamp(1.75rem, 4vw, 2.75rem); padding: 0; list-style: none; }
+.voortgang li { position: relative; flex: 1 1 0; min-width: 0; text-align: center; }
+/* Tussen de stappen loopt een rij gehaakte steken. */
+.voortgang li + li::before {
+  content: "";
+  position: absolute;
+  top: 1.35rem;
+  right: calc(50% + 2.1rem);
+  left: calc(-50% + 2.1rem);
+  height: 0.85rem;
+  background: var(--inkt);
+  --steek: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l5 9 5-9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask: var(--steek) 50% 50% / 0.85rem 0.85rem round;
+}
+.voortgang a { color: inherit; text-decoration: none; }
+.bol { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin: 0 auto; border-radius: 50%; background: var(--stap); color: var(--op); }
+.bol svg { width: 2.1rem; height: 2.1rem; }
+.stapnaam { display: block; margin: 0.5rem -1rem 0; font-size: 1rem; font-weight: 600; }
+.voortgang li:not(.nu) .bol { background: #fff; border: 2px solid var(--inkt); color: var(--inkt); }
+.nu .bol { box-shadow: 0 0 0 0.25rem #fff, 0 0 0 0.5rem var(--stap); }
+.nu .stapnaam { margin-top: 0.9rem; font-size: 1.15rem; font-weight: 750; }
+
+.bezig { display: block; width: 12rem; height: 0.85rem; margin-top: 0.75rem; background: linear-gradient(90deg, var(--petrol), var(--oker), var(--framboos), var(--petrol)) 0 0 / 200% 100%; animation: haken 1.6s linear infinite;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l5 9 5-9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 50% / 0.85rem 0.85rem round; }
+@keyframes haken { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .bezig { animation: none; } }
 .stap h3 { font-size: clamp(1.35rem, 2.2vw, 1.7rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
 .stap > p, .afgekeurd { margin-top: 0.9rem; max-width: 38rem; }
 .afgekeurd { padding: 1rem 1.25rem; border: 2px solid var(--framboos); border-radius: 0.3rem; }
@@ -205,7 +254,19 @@ a:focus-visible { outline: 3px solid var(--oker); outline-offset: 2px; }
 
 footer { padding: 1.5rem var(--marge); font-size: 1rem; }
 
+@media (max-width: 520px) {
+  .bol { width: 2.75rem; height: 2.75rem; }
+  .bol svg { width: 1.7rem; height: 1.7rem; }
+  .voortgang li + li::before { top: 0.95rem; right: calc(50% + 1.65rem); left: calc(-50% + 1.65rem); }
+  .voortgang li:not(.nu) .stapnaam { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
 @media (max-width: 760px) {
+  .overzicht ol { grid-template-columns: 1fr; gap: 1.1rem; }
+  .overzicht li { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; }
+  .overzicht .bol { grid-row: span 2; width: 3.75rem; height: 3.75rem; margin: 0; }
+  .overzicht .bol svg { width: 2.25rem; height: 2.25rem; }
+  .overzicht p { margin-top: 0; }
   .opening, .uitleg, .soorten, .naast { grid-template-columns: 1fr; }
   .opening { padding-right: 0; }
   .tekst { padding-right: var(--marge); }

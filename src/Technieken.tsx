@@ -7,6 +7,7 @@ import { maakTapestry, type Telpatroon as Patroon } from './domein/telpatroon';
 import { heelMotief } from './domein/vakjes';
 import Garen from './Garen';
 import { reken } from './rekenen';
+import Stap from './Stap';
 import Telpatroon from './Telpatroon';
 import Uitvoering from './Uitvoering';
 import Voorbeeld from './Voorbeeld';
@@ -61,8 +62,7 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
 
   return (
     <>
-      <section className="stap">
-        <h3>Kies je techniek</h3>
+      <Stap nr={3} kop={<h3>Kies je techniek</h3>}>
         <fieldset className="vraag">
           <legend>Zie je straks ook de achterkant, zoals bij een sjaal of deken?</legend>
           {[false, true].map((ja) => (
@@ -89,12 +89,16 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
             );
           })}
         </fieldset>
-      </section>
-      {!keuze && !klaar && <p className="stap" role="status">We zoeken uit welke techniek het best past. Dat duurt een paar tellen.</p>}
+        {!keuze && !klaar && (
+          <p role="status">
+            We zoeken uit welke techniek het best past. Dat duurt een paar tellen.
+            <span className="bezig" />
+          </p>
+        )}
+      </Stap>
       {patroon && (keuze || klaar) && (
         <>
-          <section className="stap">
-            <h3>Je telpatroon voor {TECHNIEKEN.find((t) => t.id === gekozen)!.naam.toLowerCase()}</h3>
+          <Stap nr={4} kop={<h3>Je telpatroon voor {TECHNIEKEN.find((t) => t.id === gekozen)!.naam.toLowerCase()}</h3>}>
             {mozaiek && (
               <>
                 <p>Bij deze techniek vallen de steken anders. Daarom krijgt je motief een eigen telpatroon.</p>
@@ -113,7 +117,7 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
             <p>Begin rechtsonder. Lees elke rij van rechts naar links, en de rijen van onder naar boven.</p>
             <Telpatroon patroon={patroon} kleuren={kleuren} />
             <Uitvoering techniek={gekozen} patroon={patroon} kleuren={kleuren} />
-          </section>
+          </Stap>
           <Garen techniek={gekozen} patroon={patroon} rijenPerMotief={rijenPerMotief} kleuren={kleuren} />
         </>
       )}
