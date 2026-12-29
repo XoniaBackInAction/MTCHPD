@@ -11,7 +11,7 @@ const NIET_TE_OPENEN = 'Dit bestand kunnen we niet openen. Kies een JPG, PNG of 
 const TE_GROOT = 'Dit plaatje is te groot. Kies er een van maximaal 10 MB.';
 
 const GEEN_HERHALING =
-  'We vinden in dit plaatje geen stuk dat zich herhaalt. Kies een plaatje waarop het patroon minstens twee keer naast elkaar en twee keer boven elkaar staat.';
+  'We vinden in dit plaatje geen stuk dat zich herhaalt. Kies een plaatje waarop het patroon minstens anderhalf keer naast elkaar en anderhalf keer boven elkaar staat.';
 const REKENEN_MISLUKT = 'Het rekenen is niet gelukt. Kies het plaatje nog een keer.';
 
 type Gekozen = Readonly<{
@@ -79,7 +79,7 @@ export default function Patroonmaker() {
         </label>
       </fieldset>
       <p>
-        Kies een plaatje waarop het patroon minstens twee keer naast elkaar en twee keer boven elkaar staat. Duidelijke
+        Kies een plaatje waarop het patroon minstens anderhalf keer naast elkaar en anderhalf keer boven elkaar staat. Duidelijke
         lijnen en weinig kleuren werken het best. <a href="/geschikt">Welk plaatje is geschikt?</a>
       </p>
       <label className="knop">
