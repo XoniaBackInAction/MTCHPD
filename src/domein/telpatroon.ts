@@ -5,10 +5,10 @@ export type Steek = 'vaste' | 'stokje' | 'negatief' | 'losse';
 /** Een rij in haakvolgorde: rij 1 is onderaan en steken[0] is de eerste steek, rechts. */
 export type Telrij = Readonly<{
   nummer: number;
-  /** De kleur waarmee je deze rij haakt, of null als er meer kleuren in de rij zitten. */
-  kleur: number | null;
-  /** Per steek de kleur die je straks in het werk ziet, en welke steek het is. */
-  steken: readonly Readonly<{ kleur: number; soort: Steek }>[];
+  /** De kleuren waarmee je deze rij haakt. Null bij tapestry, want daar staan ze al in de vakjes zelf. */
+  kleuren: readonly number[] | null;
+  /** Per steek de kleur die je straks in het werk ziet, de kleur waarmee je hem haakt, en welke steek het is. */
+  steken: readonly Readonly<{ kleur: number; draad: number; soort: Steek }>[];
 }>;
 
 /** De rijen die je herhaalt om nog een motief erbovenop te haken. */
@@ -18,8 +18,8 @@ export type Telpatroon = Readonly<{ rijen: readonly Telrij[]; herhaalVan: number
 export function maakTapestry(motief: Vakjes): Telpatroon {
   const rijen = [...motief].reverse().map((rij, r) => ({
     nummer: r + 1,
-    kleur: null,
-    steken: [...rij].reverse().map((kleur) => ({ kleur, soort: 'vaste' as const })),
+    kleuren: null,
+    steken: [...rij].reverse().map((kleur) => ({ kleur, draad: kleur, soort: 'vaste' as const })),
   }));
   return { rijen, herhaalVan: 1, herhaalTot: rijen.length };
 }
@@ -28,7 +28,7 @@ export function maakTapestry(motief: Vakjes): Telpatroon {
 export function langsteMeeloop({ rijen }: Telpatroon): number {
   let langst = 0;
   for (const { steken } of rijen) {
-    const rij = [...steken, ...steken].map((s) => s.kleur);
+    const rij = [...steken, ...steken].map((s) => s.draad);
     for (const kleur of new Set(rij)) {
       let n = 0;
       for (const k of rij) {

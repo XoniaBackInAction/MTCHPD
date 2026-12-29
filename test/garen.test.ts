@@ -38,6 +38,7 @@ const MOTIEF: Mozaiek = {
   vakjes: [new Array(10).fill(0), [0, 0, 1, 1, 1, 1, 1, 1, 0, 0], new Array(10).fill(0), new Array(10).fill(1)],
   fase: 0,
   kleuren: [0, 1],
+  groepen: [0, 1],
 };
 
 test('overlay: vasten 50 cm en stokjes 85 cm per 12, met kantsteken, beginrijen, slotrij en draadeinden', () => {
@@ -53,4 +54,12 @@ test('de negatieve steek kost meer garen dan gewone overlay, inset ook per rij o
   const overlay = totaal(schatMozaiek(maakOverlay(MOTIEF), 8, 40, false));
   expect(totaal(schatMozaiek(maakNegatief(MOTIEF), 8, 40, false))).toBeGreaterThan(overlay);
   expect(totaal(schatMozaiek(maakInset(MOTIEF), 8, 40, true))).toBeGreaterThan(overlay);
+});
+
+test('overlay met drie kleuren: een kleur die meeloopt in de rij telt mee met 7 cm per 12 steken', () => {
+  const drie: Mozaiek = { vakjes: [new Array(10).fill(0), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2], new Array(10).fill(0), new Array(10).fill(1)], fase: 0, kleuren: [0, 1, 2], groepen: [0, 1, 1] };
+  // Kleur 2 zit alleen in rij 5: 5 vasten, 7 steken meelopen en 30 cm draadeinden is 55 cm, met 10% extra 0,6 m.
+  expect(schatMozaiek(maakOverlay(drie), 1, 4, false).meters.get(2)).toBe(1);
+  // Drie motieven breed: 15 vasten en 17 steken meelopen is 1,02 m, met 10% extra 1,13 m.
+  expect(schatMozaiek(maakOverlay(drie), 3, 4, false).meters.get(2)).toBe(2);
 });
