@@ -186,6 +186,9 @@ test('een andere kleur kiezen past het voorbeeld aan', async () => {
   expect([kleur('A').value, kleur('B').value].sort()).toEqual(['wit', 'zwart']);
   fireEvent.change(kleur('A'), { target: { value: 'mint' } });
   expect(vulling(container)[0]).toBe('#A8E6CF');
+  // Je kiest op één tegel, het herhaalde resultaat verandert mee.
+  expect(container.querySelector('.naast .tegel path')!.getAttribute('fill')).toBe('#A8E6CF');
+  expect(container.querySelectorAll('.naast .voorbeeld')).toHaveLength(0);
 });
 
 test('kies je een kleur die al gebruikt wordt, dan ruilen de letters', async () => {
@@ -232,6 +235,8 @@ test('het advies hangt af van de achterkant en elke techniek heeft een eigen tel
   expect(screen.getByText('Je telpatroon voor overlay mozaïek met negatieve steek')).toBeTruthy();
   expect(container.querySelectorAll('.telpatroon [data-steek=negatief]').length).toBeGreaterThan(0);
   expect(screen.getByText(/En zo de achterkant/)).toBeTruthy();
+  // Elke techniek die kan, laat één tegel zien; de negatieve steek ook de achterkant.
+  expect([...container.querySelectorAll('.technieken .soort')].map((s) => s.querySelectorAll('.tegel').length)).toEqual([1, 1, 2, 0]);
   expect(screen.getAllByText(/Kan niet: er zou een rij zijn met alleen lossen/)).toHaveLength(1);
 });
 
@@ -242,6 +247,9 @@ test('het telpatroon begint rechtsonder en is gelijk aan het motief', async () =
   const plek = (g: Element) => g.getAttribute('transform')!.match(/[\d.]+/g)!.map(Number);
   const vakjes = [...container.querySelectorAll('.telpatroon [data-steek]')];
   expect(vakjes).toHaveLength(16 * 16);
+  // Grijs met wit, welke kleuren je ook kiest.
+  fireEvent.change(kleur('A'), { target: { value: 'rood' } });
+  expect(new Set([...container.querySelectorAll('.telpatroon [data-steek] rect')].map((r) => r.getAttribute('fill')))).toEqual(new Set(['rgb(255 255 255)', 'rgb(198 198 198)']));
   const [x1, y1] = plek(vakjes[0]!);
   for (const v of vakjes) expect(plek(v)[0]! <= x1! && plek(v)[1]! <= y1!).toBe(true);
 });

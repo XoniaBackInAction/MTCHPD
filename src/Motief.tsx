@@ -4,7 +4,7 @@ import { beoordeel } from './domein/geschikt';
 import type { Uitkomst, Variant } from './domein/lezen';
 import Stap from './Stap';
 import Technieken from './Technieken';
-import Voorbeeld from './Voorbeeld';
+import Voorbeeld, { Tegel } from './Voorbeeld';
 
 const gebruikt = (variant: Variant) => new Set(variant.vakjes.flat());
 
@@ -44,9 +44,9 @@ export default function Motief({ uitkomst }: Readonly<{ uitkomst: Uitkomst }>) {
       )}
       <div className="naast">
         <figure>
-          <Voorbeeld vakjes={variant.vakjes} verspringt={uitkomst.verspringt} kleuren={kleuren} />
+          <Tegel vakjes={variant.vakjes} kleuren={kleuren} naam="Eén motief" />
           <figcaption>
-            Eén motief is {variant.steken} steken breed en {variant.rijen} rijen hoog. Hier staat het 4 bij 4.
+            Eén motief is {variant.steken} steken breed en {variant.rijen} rijen hoog.
           </figcaption>
         </figure>
         <div className="keuzes">
@@ -78,6 +78,11 @@ export default function Motief({ uitkomst }: Readonly<{ uitkomst: Uitkomst }>) {
           </fieldset>
         </div>
       </div>
+      <h4>Zo ziet het er herhaald uit</h4>
+      <figure className="resultaat">
+        <Voorbeeld vakjes={variant.vakjes} verspringt={uitkomst.verspringt} kleuren={kleuren} />
+        <figcaption>Je motief, 4 bij 4.</figcaption>
+      </figure>
     </Stap>
     {redenen.length === 0 && <Technieken key={variant.steken} variant={variant} verspringt={uitkomst.verspringt} kleuren={kleuren} />}
     </>

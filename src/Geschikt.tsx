@@ -12,6 +12,7 @@ import druk from './assets/geschikt/figuur-druk.webp';
 import half from './assets/geschikt/figuur-half.webp';
 import dun from './assets/geschikt/figuur-dun.webp';
 import overloop from './assets/geschikt/figuur-overloop.webp';
+import Kop from './Kop';
 
 type Plaatje = readonly [bron: string, uitleg: string];
 
@@ -35,10 +36,7 @@ function Plaatjes({ kop, plaatjes }: Readonly<{ kop: string; plaatjes: readonly 
 export default function Geschikt() {
   return (
     <>
-      <header className="balk">
-        <a className="naam" href="/">HaakProject</a>
-        <span className="status">In de maak</span>
-      </header>
+      <Kop hier="/geschikt" />
       <main className="geschikt">
         <h1>Welk plaatje is geschikt?</h1>
         <p>
