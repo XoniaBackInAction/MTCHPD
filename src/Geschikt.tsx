@@ -47,7 +47,7 @@ export default function Geschikt() {
 
         <h2>Rapport: een patroon dat zich herhaalt</h2>
         <p>
-          Kies een plaatje waarop het patroon minstens twee keer naast elkaar en twee keer boven elkaar staat, in hooguit 3
+          Kies een plaatje waarop het patroon minstens anderhalf keer naast elkaar en anderhalf keer boven elkaar staat, in hooguit 3
           kleuren per rij.
         </p>
         <Plaatjes

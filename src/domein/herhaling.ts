@@ -14,6 +14,11 @@ export type Herhaling = Readonly<{
 // Losse figuren en foto's blijven hier in de proeven onder, naadloze patronen erboven.
 const DREMPEL = 0.8;
 const WERKMAAT = 260;
+// Zo ver schuiven we hooguit. Er blijft dan een vijfde van het plaatje over om te vergelijken: het motief hoeft er dus maar 1,25 keer op te staan.
+const VERST = 0.8;
+// Schuiven we ver, dan is het deel dat overlapt klein en lijkt het sneller toevallig. Daarom moet het dan beter kloppen.
+const VER = 0.62;
+const DREMPEL_VER = 0.9;
 
 /** Zoekt het rapport door het plaatje met een verschoven kopie van zichzelf te vergelijken. Geen herhaling: null. */
 export function vindHerhaling(plaatje: Beeld): Herhaling | null {
@@ -21,8 +26,8 @@ export function vindHerhaling(plaatje: Beeld): Herhaling | null {
   const schaalX = plaatje.breedte / b.breedte;
   const schaalY = plaatje.hoogte / b.hoogte;
   const min = Math.max(8, Math.floor(Math.min(b.breedte, b.hoogte) / 25));
-  const maxX = Math.floor(b.breedte * 0.62);
-  const maxY = Math.floor(b.hoogte * 0.62);
+  const maxX = Math.floor(b.breedte * VERST);
+  const maxY = Math.floor(b.hoogte * VERST);
 
   const opzij = periode(reeks(maxX, (dx) => gelijkenis(b, 0, dx)), min);
   if (!opzij) return null;
@@ -82,14 +87,18 @@ function gelijkenis({ breedte, hoogte, rgb }: Beeld, dy: number, dx: number): nu
 
 /** De kleinste verschuiving met (bijna) de hoogste gelijkenis, nauwkeuriger gemaakt met het verste veelvoud. */
 function periode(v: Float64Array, min: number): { maat: number; gelijkenis: number } | null {
+  const ver = (v.length / VERST) * VER;
   const toppen: { plek: number; hoogte: number }[] = [];
   for (let i = min; i < v.length - 1; i++) {
     const [voor, hier, na] = [v[i - 1]!, v[i]!, v[i + 1]!];
-    if (hier < DREMPEL || hier < voor || hier <= na) continue;
+    if (hier < (i > ver ? DREMPEL_VER : DREMPEL) || hier < voor || hier <= na) continue;
     const bol = voor - 2 * hier + na;
     toppen.push({ plek: i + (bol ? (0.5 * (voor - na)) / bol : 0), hoogte: hier });
   }
   if (!toppen.length) return null;
+  // De verre toppen tellen alleen mee als er dichtbij geen zijn.
+  const dichtbij = toppen.filter((t) => t.plek <= ver);
+  if (dichtbij.length) toppen.splice(0, toppen.length, ...dichtbij);
   const hoogste = Math.max(...toppen.map((t) => t.hoogte));
   const goed = toppen.filter((t) => t.hoogte >= hoogste - 0.06);
   let maat = goed[0]!.plek;

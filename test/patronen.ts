@@ -43,6 +43,9 @@ const bloem = (x: number, y: number, blad: Kleur, hart: Kleur, grond: Kleur): Kl
   if (r < 0.11) return hart;
   return r < 0.27 + 0.13 * Math.cos(5 * Math.atan2(x, -y)) ? blad : grond;
 };
+/** Een stof van bloemen, `breed` bij `hoog` punten. Eén motief is 160 bij 90 en verspringt, of 160 bij 160 en staat recht. */
+export const bloemenstof = (breed: number, hoog: number, verspringt: boolean) =>
+  teken(breed, hoog, herhaal(160, verspringt ? 90 : 160, verspringt, (x, y) => bloem(x, verspringt ? y * 0.6 : y, ZWART, WIT, WIT)), 2);
 const hart = (x: number, y: number) => {
   const [a, b] = [x * 3, -y * 3 + 0.15];
   return (a * a + b * b - 1) ** 3 - a * a * b ** 3 < 0;

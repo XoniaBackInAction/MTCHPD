@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { beeldVanRgba, vergrootKlein, verklein } from '../src/domein/beeld';
 import { vindHerhaling } from '../src/domein/herhaling';
 import { leesPlaatje } from '../src/domein/lezen';
-import { PATRONEN, STER, patroon, teken, vakplaatje } from './patronen';
+import { PATRONEN, bloemenstof, STER, patroon, teken, vakplaatje } from './patronen';
 
 describe('de herhaling vinden', () => {
   test.each(PATRONEN.filter((p) => p.herhaling))('$naam', ({ beeld, herhaling }) => {
@@ -14,6 +14,21 @@ describe('de herhaling vinden', () => {
 
   test.each(PATRONEN.filter((p) => !p.herhaling))('$naam heeft er geen', ({ beeld }) => {
     expect(vindHerhaling(beeld())).toBeNull();
+  });
+
+  test.each([
+    { verspringt: true, breed: 256, hoog: 512 },
+    { verspringt: true, breed: 224, hoog: 300 },
+    { verspringt: false, breed: 240, hoog: 240 },
+  ])('ook als het motief er maar anderhalf keer op staat: $breed bij $hoog, verspringt: $verspringt', ({ verspringt, breed, hoog }) => {
+    const gevonden = vindHerhaling(bloemenstof(breed, hoog, verspringt))!;
+    expect(gevonden.verspringt).toBe(verspringt);
+    expect(Math.abs(gevonden.breed / 160 - 1)).toBeLessThan(0.02);
+    expect(Math.abs(gevonden.hoog / (verspringt ? 90 : 160) - 1)).toBeLessThan(0.02);
+  });
+
+  test('een motief dat er maar één keer op staat, herhaalt zich niet', () => {
+    expect(vindHerhaling(bloemenstof(170, 170, false))).toBeNull();
   });
 
   test('een effen vlak heeft er geen', () => {

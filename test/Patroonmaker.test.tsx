@@ -94,7 +94,7 @@ test('figuur is niet te kiezen en toont dat het later komt', () => {
 
 test('de uitleg zegt welk plaatje geschikt is', () => {
   render(<App />);
-  expect(screen.getByText(/minstens twee keer naast elkaar en twee keer boven elkaar/)).toBeTruthy();
+  expect(screen.getByText(/minstens anderhalf keer naast elkaar en anderhalf keer boven elkaar/)).toBeTruthy();
   expect(screen.getByText(/Duidelijke lijnen en weinig kleuren werken het best/)).toBeTruthy();
 });
 
