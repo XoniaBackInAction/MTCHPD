@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Paletkleur } from './domein/kleuren';
 import type { Variant } from './domein/lezen';
-import { VERHOUDING, achterkant, alsMotief, maakInset, maakNegatief, maakOverlay, type Mozaiekuitkomst } from './domein/mozaiek';
+import { VERHOUDING, achterkant, alsMotief, maakInset, maakNegatief, maakOverlay, type Mozaiek, type Mozaiekuitkomst } from './domein/mozaiek';
 import { TECHNIEKEN, adviseer, type Techniek } from './domein/technieken';
 import { maakTapestry, type Telpatroon as Patroon } from './domein/telpatroon';
-import { heelMotief } from './domein/vakjes';
+import { heelMotief, type Vakjes } from './domein/vakjes';
 import Garen from './Garen';
 import { reken } from './rekenen';
 import Stap from './Stap';
 import Telpatroon from './Telpatroon';
 import Uitvoering from './Uitvoering';
-import Voorbeeld from './Voorbeeld';
+import Voorbeeld, { Tegel } from './Voorbeeld';
 
 type Props = Readonly<{ variant: Variant; verspringt: boolean; kleuren: readonly Paletkleur[] }>;
 type Stand = Mozaiekuitkomst | 'bezig' | 'mislukt';
@@ -57,8 +57,22 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
   }, [gekozen, mozaiek, variant, verspringt]);
 
   // Bij een oneven aantal rijen staat het motief twee keer in het telpatroon, bij verspringen ook.
-  const rijenPerMotief = mozaiek ? mozaiek.vakjes.length / (verspringt || (variant.rijen % 2 && mozaiek.vakjes.length === 2 * variant.rijen) ? 2 : 1) : variant.rijen;
+  const hoogteVan = ({ vakjes }: Mozaiek) => vakjes.length / (verspringt || (variant.rijen % 2 && vakjes.length === 2 * variant.rijen) ? 2 : 1);
+  const rijenPerMotief = mozaiek ? hoogteVan(mozaiek) : variant.rijen;
   const rijhoogte = gekozen === 'inset' ? VERHOUDING.inset : VERHOUDING.overlay;
+
+  /** Eén motief zoals het er in deze techniek uitziet. Bij de negatieve steek ook de achterkant, want daar kies je hem voor. */
+  const tegels = useMemo(() => {
+    const maak = (t: Techniek): readonly (readonly [string, Vakjes])[] => {
+      if (t === 'standaard') return [['', variant.vakjes]];
+      const s = t === 'inset' ? inset : overlay;
+      if (typeof s !== 'object' || !s.mozaiek) return [];
+      const m = s.mozaiek;
+      const voor = alsMotief(m).slice(0, hoogteVan(m));
+      return t === 'overlay-negatief' ? [['Voorkant', voor], ['Achterkant', achterkant(maakNegatief(m)).slice(0, hoogteVan(m))]] : [['', voor]];
+    };
+    return new Map(TECHNIEKEN.map((t) => [t.id, maak(t.id)]));
+  }, [variant, verspringt, overlay, inset]);
 
   return (
     <>
@@ -72,7 +86,7 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
             </label>
           ))}
         </fieldset>
-        <fieldset className="soorten">
+        <fieldset className="soorten technieken">
           <legend>Hoe wil je het haken?</legend>
           {TECHNIEKEN.map((t) => {
             const s = standVan(t.id);
@@ -84,6 +98,14 @@ export default function Technieken({ variant, verspringt, kleuren }: Props) {
                   <strong>{t.naam}</strong> <span>{t.uitleg}</span> {s === 'bezig' && <em>Even rekenen</em>}
                   {niet && <em className="niet">{niet}</em>}
                   {klaar && advies === t.id && <em className="best">Past het best</em>}
+                </span>
+                <span className="tegels">
+                  {tegels.get(t.id)!.map(([kant, vakjes]) => (
+                    <span key={kant}>
+                      <Tegel vakjes={vakjes} kleuren={kleuren} rijhoogte={t.id === 'standaard' ? 1 : t.id === 'inset' ? VERHOUDING.inset : VERHOUDING.overlay} />
+                      {kant}
+                    </span>
+                  ))}
                 </span>
               </label>
             );

@@ -2,7 +2,7 @@ import { KLEURLETTERS, type Paletkleur } from './domein/kleuren';
 import { langsteKetting } from './domein/mozaiek';
 import type { Techniek } from './domein/technieken';
 import { langsteMeeloop, type Steek, type Telpatroon } from './domein/telpatroon';
-import { TEKENS, licht } from './Telpatroon';
+import { TEKENS, grijstinten } from './Telpatroon';
 
 type Props = Readonly<{ techniek: Techniek; patroon: Telpatroon; kleuren: readonly Paletkleur[] }>;
 
@@ -29,14 +29,14 @@ export default function Uitvoering({ techniek, patroon, kleuren }: Props) {
 }
 
 function Tapestry({ patroon, kleuren }: Omit<Props, 'techniek'>) {
-  const gebruikt = [...new Set(patroon.rijen.flatMap((r) => r.steken.map((s) => s.kleur)))].sort();
+  const tinten = grijstinten(patroon, kleuren);
   const steken = patroon.rijen[0]!.steken.length;
   return (
     <>
       <ul className="legenda">
-        {gebruikt.map((k) => (
+        {[...tinten.keys()].sort().map((k) => (
           <li key={k}>
-            <span className="staal" style={{ background: licht(kleuren[k]!.code) }} />
+            <span className="staal" style={{ background: tinten.get(k) }} />
             {KLEURLETTERS[k]}: een vaste in {kleuren[k]!.naam}
           </li>
         ))}
@@ -65,6 +65,12 @@ function Mozaiek({ techniek, patroon, kleuren }: Props & { techniek: Exclude<Tec
   return (
     <>
       <ul className="legenda">
+        {[...grijstinten(patroon, kleuren)].reverse().map(([k, tint]) => (
+          <li key={k}>
+            <span className="staal" style={{ background: tint }} />
+            {tint === 'rgb(255 255 255)' ? 'Wit' : 'Grijs'} vakje: {kleuren[k]!.naam}
+          </li>
+        ))}
         {BETEKENIS[techniek].map(([soort, uitleg]) => (
           <li key={soort}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -96,7 +102,7 @@ function Mozaiek({ techniek, patroon, kleuren }: Props & { techniek: Exclude<Tec
         )}
         <li>De kleuren wisselen per rij: oneven rijen zijn {naam(1)}, even rijen {naam(2)}.</li>
         <li>
-          Haak rij 1 en 2, onder de rode lijn, één keer. Haak daarna rij {herhaalVan} tot en met {herhaalTot} zo vaak als je motieven
+          Haak rij 1 en 2, onder de extra dikke lijn, één keer. Haak daarna rij {herhaalVan} tot en met {herhaalTot} zo vaak als je motieven
           boven elkaar wilt. In elke rij haak je steek 1 tot en met {steken} steeds opnieuw.
         </li>
         <li>

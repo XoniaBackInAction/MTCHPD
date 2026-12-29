@@ -1,13 +1,11 @@
+import Kop from './Kop';
 import Patroonmaker from './Patroonmaker';
 
 // De homepage: de opening, de patroonmaker en de uitleg over wat de site wel en niet doet.
 export default function App() {
   return (
     <>
-      <header className="balk">
-        <span className="naam">HaakProject</span>
-        <span className="status">In de maak</span>
-      </header>
+      <Kop hier="/" />
 
       <main>
         <section className="opening">

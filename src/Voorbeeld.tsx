@@ -16,6 +16,15 @@ export function vormen(vakjes: Vakjes, aantal: number): string[] {
   return d;
 }
 
+/** Eén tegel: het motief één keer. */
+export function Tegel({ vakjes, kleuren, rijhoogte = 1, naam }: Readonly<{ vakjes: Vakjes; kleuren: readonly Paletkleur[]; rijhoogte?: number; naam?: string }>) {
+  return (
+    <svg className="tegel" viewBox={`0 0 ${vakjes[0]!.length} ${vakjes.length * rijhoogte}`} role={naam && 'img'} aria-label={naam} aria-hidden={!naam} shapeRendering="crispEdges">
+      <g transform={`scale(1 ${rijhoogte})`}>{vormen(vakjes, kleuren.length).map((d, k) => d && <path key={k} d={d} fill={kleuren[k]!.code} />)}</g>
+    </svg>
+  );
+}
+
 const KEER = 4;
 
 type Props = Readonly<{ vakjes: Vakjes; verspringt: boolean; kleuren: readonly Paletkleur[]; rijhoogte?: number; laaghoogte?: number; naam?: string }>;
