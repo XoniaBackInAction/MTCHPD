@@ -6,5 +6,6 @@ export default defineConfig({
   // Alle bestanden van de site staan in src/; er is geen aparte map met losse bestanden.
   publicDir: false,
   build: { outDir: 'dist', rollupOptions: { input: ['index.html', 'geschikt.html'] } },
-  test: { globalSetup: ['test/build-site.js'] },
+  // Het echte rekenwerk aan plaatjes duurt soms een paar seconden.
+  test: { testTimeout: 30_000, globalSetup: ['test/build-site.js'] },
 });

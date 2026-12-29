@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { KLEURLETTERS, type Paletkleur } from './domein/kleuren';
-import { schatTapestry } from './domein/garen';
+import { schatMozaiek, schatTapestry } from './domein/garen';
+import type { Techniek } from './domein/technieken';
 import type { Telpatroon } from './domein/telpatroon';
 
 const MAX_KEER = 30;
 
-type Props = Readonly<{ patroon: Telpatroon; rijenPerMotief: number; kleuren: readonly Paletkleur[] }>;
+type Props = Readonly<{ techniek: Techniek; patroon: Telpatroon; rijenPerMotief: number; kleuren: readonly Paletkleur[] }>;
 
 /** Hoeveel garen je nodig hebt voor het aantal motieven dat je wilt haken. */
-export default function Garen({ patroon, rijenPerMotief, kleuren }: Props) {
+export default function Garen({ techniek, patroon, rijenPerMotief, kleuren }: Props) {
   const [breed, setBreed] = useState('4');
   const [hoog, setHoog] = useState('4');
   const aantallen = [breed, hoog].map(Number);
@@ -28,7 +29,7 @@ export default function Garen({ patroon, rijenPerMotief, kleuren }: Props) {
         </label>
       </div>
       {goed ? (
-        <Schatting patroon={patroon} breed={aantallen[0]!} rijen={aantallen[1]! * rijenPerMotief} kleuren={kleuren} />
+        <Schatting techniek={techniek} patroon={patroon} breed={aantallen[0]!} rijen={aantallen[1]! * rijenPerMotief} kleuren={kleuren} />
       ) : (
         <p role="alert">Vul bij allebei een heel getal in van 1 tot en met {MAX_KEER}.</p>
       )}
@@ -36,8 +37,10 @@ export default function Garen({ patroon, rijenPerMotief, kleuren }: Props) {
   );
 }
 
-function Schatting({ patroon, breed, rijen, kleuren }: Readonly<{ patroon: Telpatroon; breed: number; rijen: number; kleuren: readonly Paletkleur[] }>) {
-  const { meters, opzetkleur, breedCm, hoogCm } = schatTapestry(patroon, breed, rijen);
+function Schatting({ techniek, patroon, breed, rijen, kleuren }: Readonly<{ techniek: Techniek; patroon: Telpatroon; breed: number; rijen: number; kleuren: readonly Paletkleur[] }>) {
+  const garen = techniek === 'standaard' ? schatTapestry(patroon, breed, rijen) : schatMozaiek(patroon, breed, rijen, techniek === 'inset');
+  const { meters, opzetkleur, breedCm, hoogCm } = garen;
+  const ruw = techniek === 'overlay-negatief' || techniek === 'inset';
   return (
     <>
       <table className="garen">
@@ -60,10 +63,10 @@ function Schatting({ patroon, breed, rijen, kleuren }: Readonly<{ patroon: Telpa
         </tbody>
       </table>
       <p>
-        Je werk wordt ongeveer {breedCm} cm breed en {hoogCm} cm hoog. Dat zijn{' '}
-        {patroon.rijen[0]!.steken.length * breed} steken en {rijen} rijen, plus een opzetrij in {kleuren[opzetkleur]!.naam}.
+        Je werk wordt ongeveer {breedCm} cm breed en {hoogCm} cm hoog. Dat zijn {garen.steken} steken en {garen.rijen} rijen{techniek === 'standaard' ? `, plus een opzetrij in ${kleuren[opzetkleur]!.naam}.` : ', met kantsteken, beginrijen en slotrij erbij.'}
       </p>
       <p className="klein">
+        {ruw && 'Deze techniek is nog niet precies opgemeten, dus dit is een ruwe schatting. Koop liever iets te veel. '}
         Dit is een schatting op basis van proeflapjes, met 10% extra. Haak je los of strak, dan heb je meer of minder nodig.
         Het garen voor een rand zit er niet bij.
       </p>

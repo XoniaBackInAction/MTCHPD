@@ -1,4 +1,5 @@
-import type { Telpatroon } from './telpatroon';
+import { VERHOUDING } from './mozaiek';
+import type { Steek, Telpatroon } from './telpatroon';
 
 // Gemeten door Sonia op proeflapjes: acryl met haaknaald 3 mm. Alles in meters per steek.
 const VASTE = 0.5 / 12;
@@ -7,14 +8,23 @@ const OPZETSTEEK = (0.5 + 0.29) / 12;
 /** Aan het begin en het eind van een rij blijft per draad 15 cm hangen. */
 const DRAADEINDEN = 0.3;
 const EXTRA = 1.1;
+const STOKJE = 0.85 / 12;
+// Niet gemeten maar geschat: de negatieve steek is wat langer dan een stokje, een losse is ongeveer een halve vaste.
+const NEGATIEF = 1 / 12;
+const LOSSE = 0.25 / 12;
+/** Bij inset loopt de draad aan de zijkant mee omhoog, ongeveer 2 cm per rij. */
+const OMHOOG = 0.02;
 
 const STEEK_BREED = 7 / 12; // cm
 const RIJ_HOOG = 0.55; // cm: 10 rijen vasten zijn 5,5 cm
+const RIJ_HOOG_OVERLAY = 9.5 / 15; // cm: 15 rijen overlay zijn 9,5 cm
 
 export type Garen = Readonly<{
   /** Meters per kleurnummer, met 10% extra en naar boven afgerond. */
   meters: ReadonlyMap<number, number>;
   opzetkleur: number;
+  steken: number;
+  rijen: number;
   breedCm: number;
   hoogCm: number;
 }>;
@@ -37,9 +47,45 @@ export function schatTapestry(patroon: Telpatroon, breed: number, rijen: number)
   const opzetkleur = [...meters].sort((a, b) => b[1] - a[1])[0]![0];
   tel(opzetkleur, steken * OPZETSTEEK + DRAADEINDEN);
   return {
-    meters: new Map([...meters].sort((a, b) => a[0] - b[0]).map(([kleur, m]) => [kleur, afronden(m * EXTRA)])),
+    meters: metExtra(meters),
     opzetkleur,
+    steken,
+    rijen,
     breedCm: Math.round(steken * STEEK_BREED),
     hoogCm: Math.round((rijen + 1) * RIJ_HOOG),
+  };
+}
+
+const metExtra = (meters: ReadonlyMap<number, number>) =>
+  new Map([...meters].sort((a, b) => a[0] - b[0]).map(([kleur, m]) => [kleur, afronden(m * EXTRA)]));
+
+/**
+ * Schat het garen voor overlay en inset. Rij 1 en 2 haak je één keer, het motief herhaal je en je eindigt met een
+ * slotrij. `rijen` is het aantal rijen van het motief zelf. Aan elke kant komt een kantsteek.
+ */
+export function schatMozaiek({ rijen: patroonrijen, herhaalVan, herhaalTot }: Telpatroon, breed: number, rijen: number, inset: boolean): Garen {
+  const meters = new Map<number, number>();
+  const n = herhaalTot - herhaalVan + 1;
+  const begin = herhaalVan - 1;
+  const steken = patroonrijen[0]!.steken.length * breed + 2;
+  const totaal = begin + rijen + 1;
+  for (let r = 0; r < totaal; r++) {
+    const rij = patroonrijen[r < begin ? r : begin + ((r - begin) % n)]!;
+    const aantal = (soort: Steek) => rij.steken.filter((s) => s.soort === soort).length * breed;
+    const lossen = aantal('losse');
+    const vasten = steken - aantal('stokje') - aantal('negatief') - lossen;
+    let m = aantal('stokje') * STOKJE + aantal('negatief') * NEGATIEF + vasten * VASTE + lossen * LOSSE;
+    // Bij inset is elke rij heen en terug: terug een vaste op elke steek en lossen boven de lossen.
+    m += inset ? (steken - lossen) * VASTE + lossen * LOSSE + OMHOOG : DRAADEINDEN;
+    meters.set(rij.kleur!, (meters.get(rij.kleur!) ?? 0) + m);
+  }
+  if (inset) for (const [kleur, m] of meters) meters.set(kleur, m + DRAADEINDEN);
+  return {
+    meters: metExtra(meters),
+    opzetkleur: patroonrijen[0]!.kleur!,
+    steken,
+    rijen: totaal,
+    breedCm: Math.round(steken * STEEK_BREED),
+    hoogCm: Math.round(totaal * (inset ? VERHOUDING.inset * STEEK_BREED : RIJ_HOOG_OVERLAY)),
   };
 }

@@ -18,24 +18,24 @@ export function vormen(vakjes: Vakjes, aantal: number): string[] {
 
 const KEER = 4;
 
-type Props = Readonly<{ vakjes: Vakjes; verspringt: boolean; kleuren: readonly Paletkleur[] }>;
+type Props = Readonly<{ vakjes: Vakjes; verspringt: boolean; kleuren: readonly Paletkleur[]; rijhoogte?: number; laaghoogte?: number; naam?: string }>;
 
 /** Het motief 4 bij 4 herhaald. */
-export default function Voorbeeld({ vakjes, verspringt, kleuren }: Props) {
+export default function Voorbeeld({ vakjes, verspringt, kleuren, rijhoogte = 1, laaghoogte = vakjes.length, naam = 'Je motief' }: Props) {
   const id = useId();
   const motief = heelMotief(vakjes, verspringt);
   const breed = motief[0]!.length;
   const hoog = motief.length;
-  const lagen = verspringt ? KEER / 2 : KEER;
+  const lagen = verspringt ? KEER / 2 : Math.max(1, Math.round((KEER * laaghoogte) / hoog));
   return (
-    <svg className="voorbeeld" viewBox={`0 0 ${breed * KEER} ${hoog * lagen}`} role="img" aria-label="Je motief, 4 keer naast elkaar en 4 keer boven elkaar" shapeRendering="crispEdges">
+    <svg className="voorbeeld" viewBox={`0 0 ${breed * KEER} ${hoog * lagen * rijhoogte}`} role="img" aria-label={`${naam}, 4 keer naast elkaar en 4 keer boven elkaar`} shapeRendering="crispEdges">
       <defs>
-        <g id={id}>
+        <g id={id} transform={`scale(1 ${rijhoogte})`}>
           {vormen(motief, kleuren.length).map((d, k) => d && <path key={k} d={d} fill={kleuren[k]!.code} />)}
         </g>
       </defs>
       {Array.from({ length: KEER * lagen }, (_, i) => (
-        <use key={i} href={`#${id}`} x={(i % KEER) * breed} y={Math.floor(i / KEER) * hoog} />
+        <use key={i} href={`#${id}`} x={(i % KEER) * breed} y={Math.floor(i / KEER) * hoog * rijhoogte} />
       ))}
     </svg>
   );
