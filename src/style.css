@@ -130,25 +130,18 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 .gekozen img { display: block; max-width: 100%; max-height: 32rem; }
 .gekozen figcaption { margin-top: 0.75rem; max-width: 38rem; }
 
-/* Elke stap heeft een eigen kleur: --stap voor de balk, --tint voor de achtergrond. */
-[data-stap="1"] { --stap: var(--petrol); --op: #fff; --tint: #e8f1ef; }
-[data-stap="2"] { --stap: var(--oker); --op: var(--inkt); --tint: #fdf3dc; }
-[data-stap="3"] { --stap: var(--framboos); --op: #fff; --tint: #fbeaf0; }
-[data-stap="4"] { --stap: #d4622f; --op: #fff; --tint: #fdeee5; }
-[data-stap="5"] { --stap: #4f7f3c; --op: #fff; --tint: #edf4e6; }
+/* Elke stap heeft een eigen kleur wol. De achtergrond is overal hetzelfde. */
+[data-stap="1"] { --stap: var(--petrol); }
+[data-stap="2"] { --stap: var(--oker); }
+[data-stap="3"] { --stap: var(--framboos); }
+[data-stap="4"] { --stap: #d4622f; }
+[data-stap="5"] { --stap: #4f7f3c; }
 
-.stap { position: relative; padding: clamp(2rem, 4vw, 3rem) var(--marge) clamp(3rem, 6vw, 5rem); background: var(--tint); }
-/* Een schulprandje boven elke stap, zoals een gehaakte rand. */
-.stap + .stap::before {
-  content: "";
-  position: absolute;
-  inset: -0.8rem 0 auto;
-  height: 0.85rem;
-  background: radial-gradient(circle at 50% 100%, var(--stap) 0.8rem, transparent 0.84rem) 50% 0 / 1.6rem 0.85rem repeat-x;
-}
-.stap + .stap { border-top: 0.3rem solid var(--stap); }
+.maker { padding-bottom: clamp(1rem, 3vw, 2rem); }
+/* Elke stap staat op een eigen wit vel, op het lichtgroen van de pagina. */
+.stap { margin: 0 var(--marge) 1.75rem; padding: clamp(1.5rem, 3.5vw, 3rem); border: 1px solid #cfdad8; border-radius: 0.6rem; background: #fff; }
 
-.overzicht { padding: clamp(2rem, 4vw, 3rem) var(--marge) clamp(2.5rem, 5vw, 4rem); background: #f1efe8; }
+.overzicht { padding: clamp(2rem, 4vw, 3rem) var(--marge) clamp(2.5rem, 5vw, 4rem); background: var(--lucht); }
 
 /* De stappen als bollen wol, met een draad van bol naar bol. --bol is hoe groot een bol is, --wol de kleur. */
 .bollen { --bol: 4.6rem; display: flex; margin: 0; padding: 0; list-style: none; }
@@ -175,7 +168,7 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l5 9 5-9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 50% / 0.85rem 0.85rem round; }
 @keyframes haken { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .bezig { animation: none; } }
-.stap h3 { font-size: clamp(1.35rem, 2.2vw, 1.7rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.stap h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
 .stap > p, .afgekeurd { margin-top: 0.9rem; max-width: 38rem; }
 .afgekeurd { padding: 1rem 1.25rem; border: 2px solid var(--framboos); border-radius: 0.3rem; }
 .afgekeurd p + p { margin-top: 0.5rem; }
@@ -249,6 +242,7 @@ a:focus-visible { outline: 3px solid var(--oker); outline-offset: 2px; }
 footer { padding: 1.5rem var(--marge); font-size: 1rem; }
 
 @media (max-width: 620px) {
+  .stap { margin: 0 0.6rem 1rem; padding: 1.5rem 0.9rem; }
   /* Op een telefoon is de bol waar je bent groter, en heeft alleen die een naam in beeld. */
   .voortgang { --bol: 3.4rem; }
   .voortgang .nu { --bol: 4.4rem; }
