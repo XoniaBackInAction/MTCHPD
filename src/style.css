@@ -130,16 +130,16 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 .gekozen img { display: block; max-width: 100%; max-height: 32rem; }
 .gekozen figcaption { margin-top: 0.75rem; max-width: 38rem; }
 
-/* Elke stap heeft een eigen kleur wol. De achtergrond blijft overal rustig wit. */
+/* Elke stap heeft een eigen kleur wol. De achtergrond is overal hetzelfde. */
 [data-stap="1"] { --stap: var(--petrol); }
 [data-stap="2"] { --stap: var(--oker); }
 [data-stap="3"] { --stap: var(--framboos); }
 [data-stap="4"] { --stap: #d4622f; }
 [data-stap="5"] { --stap: #4f7f3c; }
 
-.stap { padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(3rem, 6vw, 5rem); margin: 0 var(--marge); }
-.stap + .stap { border-top: 1px solid #cfdad8; }
-.maker { background: #fff; }
+.maker { padding-bottom: clamp(1rem, 3vw, 2rem); }
+/* Elke stap staat op een eigen wit vel, op het lichtgroen van de pagina. */
+.stap { margin: 0 var(--marge) 1.75rem; padding: clamp(1.5rem, 3.5vw, 3rem); border: 1px solid #cfdad8; border-radius: 0.6rem; background: #fff; }
 
 .overzicht { padding: clamp(2rem, 4vw, 3rem) var(--marge) clamp(2.5rem, 5vw, 4rem); background: var(--lucht); }
 
@@ -242,6 +242,7 @@ a:focus-visible { outline: 3px solid var(--oker); outline-offset: 2px; }
 footer { padding: 1.5rem var(--marge); font-size: 1rem; }
 
 @media (max-width: 620px) {
+  .stap { margin: 0 0.6rem 1rem; padding: 1.5rem 0.9rem; }
   /* Op een telefoon is de bol waar je bent groter, en heeft alleen die een naam in beeld. */
   .voortgang { --bol: 3.4rem; }
   .voortgang .nu { --bol: 4.4rem; }
