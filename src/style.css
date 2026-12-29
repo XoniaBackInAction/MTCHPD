@@ -131,10 +131,10 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 .gekozen figcaption { margin-top: 0.75rem; max-width: 38rem; }
 
 /* Elke stap heeft een eigen kleur: --stap voor de balk, --tint voor de achtergrond. */
-[data-stap="1"] { --stap: var(--petrol); --op: #fff; --tint: #fff; }
+[data-stap="1"] { --stap: var(--petrol); --op: #fff; --tint: #e8f1ef; }
 [data-stap="2"] { --stap: var(--oker); --op: var(--inkt); --tint: #fdf3dc; }
 [data-stap="3"] { --stap: var(--framboos); --op: #fff; --tint: #fbeaf0; }
-[data-stap="4"] { --stap: #d4622f; --op: #fff; --tint: #fff; }
+[data-stap="4"] { --stap: #d4622f; --op: #fff; --tint: #fdeee5; }
 [data-stap="5"] { --stap: #4f7f3c; --op: #fff; --tint: #edf4e6; }
 
 .stap { position: relative; padding: clamp(2rem, 4vw, 3rem) var(--marge) clamp(3rem, 6vw, 5rem); background: var(--tint); }
@@ -148,34 +148,33 @@ h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
 }
 .stap + .stap { border-top: 0.3rem solid var(--stap); }
 
-.overzicht { padding: clamp(2rem, 4vw, 3rem) var(--marge); background: var(--lucht); }
-.overzicht ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; max-width: 72rem; margin: 2rem 0 0; padding: 0; list-style: none; }
-.overzicht .bol { width: 5rem; height: 5rem; margin: 0 0 1rem; }
-.overzicht .bol svg { width: 3rem; height: 3rem; }
-.overzicht strong { font-size: 1.25rem; }
-.overzicht p { margin-top: 0.25rem; max-width: 15rem; }
+.overzicht { padding: clamp(2rem, 4vw, 3rem) var(--marge) clamp(2.5rem, 5vw, 4rem); background: #f1efe8; }
+.overzicht .linten { --hoog: 6.5rem; --in: 2.4rem; --punt: 2.9rem; --diep: 1.6rem; max-width: 76rem; margin-top: 2rem; }
 
-.voortgang { display: flex; align-items: flex-start; max-width: 46rem; margin: 0 0 clamp(1.75rem, 4vw, 2.75rem); padding: 0; list-style: none; }
-.voortgang li { position: relative; flex: 1 1 0; min-width: 0; text-align: center; }
-/* Tussen de stappen loopt een rij gehaakte steken. */
-.voortgang li + li::before {
-  content: "";
-  position: absolute;
-  top: 1.35rem;
-  right: calc(50% + 2.1rem);
-  left: calc(-50% + 2.1rem);
-  height: 0.85rem;
-  background: var(--inkt);
-  --steek: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l5 9 5-9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  mask: var(--steek) 50% 50% / 0.85rem 0.85rem round;
-}
-.voortgang a { color: inherit; text-decoration: none; }
-.bol { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin: 0 auto; border-radius: 50%; background: var(--stap); color: var(--op); }
-.bol svg { width: 2.1rem; height: 2.1rem; }
-.stapnaam { display: block; margin: 0.5rem -1rem 0; font-size: 1rem; font-weight: 600; }
-.voortgang li:not(.nu) .bol { background: #fff; border: 2px solid var(--inkt); color: var(--inkt); }
-.nu .bol { box-shadow: 0 0 0 0.25rem #fff, 0 0 0 0.5rem var(--stap); }
-.nu .stapnaam { margin-top: 0.9rem; font-size: 1.15rem; font-weight: 750; }
+/* De stappen als linten die in elkaar grijpen. --in is het stuk links van het kaartje, --punt het stuk rechts, --diep de schuinte. */
+.linten { --hoog: 4.25rem; --in: 1.7rem; --punt: 2.3rem; --diep: 1.1rem; display: flex; margin: 0; padding: 0; list-style: none; }
+.voortgang { max-width: 58rem; margin-bottom: clamp(1.75rem, 4vw, 2.75rem); }
+.linten li { flex: 1 1 0; min-width: 0; }
+.linten li + li { margin-left: calc(0.35rem - var(--diep)); }
+.lint { isolation: isolate; display: grid; grid-template: auto var(--hoog) minmax(0.75rem, 1fr) / var(--in) minmax(0, 1fr) var(--punt); height: 100%; color: var(--inkt); text-align: center; text-decoration: none; }
+/* Het witte kaartje achter naam, icoon en uitleg. */
+.lint::before { content: ""; z-index: -2; grid-area: 1 / 2 / -1 / 3; border-radius: 0.9rem 0.9rem 0 0; background: #fff; }
+.strook { z-index: -1; grid-area: 2 / 1 / 3 / -1; background: color-mix(in srgb, var(--stap), #000 22%);
+  clip-path: polygon(0 0, calc(100% - var(--diep)) 0, 100% 50%, calc(100% - var(--diep)) 100%, 0 100%, var(--diep) 50%); }
+.vouw { grid-area: 2 / 1; justify-self: end; width: 0.5rem; background: color-mix(in srgb, var(--stap), #000 50%); }
+.stapnaam { grid-area: 1 / 2; padding: 0.6rem 0 0.5rem; font-size: 1rem; font-weight: 700; }
+.paneel { grid-area: 2 / 2; display: grid; place-items: center; background: var(--stap); color: var(--op); }
+.paneel svg { width: calc(var(--hoog) * 0.62); height: calc(var(--hoog) * 0.62); }
+.nummer { grid-area: 2 / 3; align-self: center; padding-right: 0.5rem; color: #fff; font-size: 1rem; font-weight: 750; }
+.stapuitleg { grid-area: 3 / 2; padding: 0.75rem 0.6rem 1rem; font-size: 1rem; line-height: 1.4; }
+.overzicht .stapnaam { padding: 0.9rem 0 0.8rem; font-size: 1.2rem; }
+.overzicht .nummer { font-size: 1.25rem; }
+
+.voortgang li:not(.nu) .strook { background: #c3c8c7; }
+.voortgang li:not(.nu) .vouw { background: #7b8281; }
+.voortgang li:not(.nu) .paneel { background: #e6e8e7; color: #111; }
+.voortgang li:not(.nu) :is(.nummer, .stapnaam) { color: #111; }
+.voortgang li:not(.nu) .stapnaam { font-weight: 500; }
 
 .bezig { display: block; width: 12rem; height: 0.85rem; margin-top: 0.75rem; background: linear-gradient(90deg, var(--petrol), var(--oker), var(--framboos), var(--petrol)) 0 0 / 200% 100%; animation: haken 1.6s linear infinite;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l5 9 5-9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 50% / 0.85rem 0.85rem round; }
@@ -254,19 +253,29 @@ a:focus-visible { outline: 3px solid var(--oker); outline-offset: 2px; }
 
 footer { padding: 1.5rem var(--marge); font-size: 1rem; }
 
-@media (max-width: 520px) {
-  .bol { width: 2.75rem; height: 2.75rem; }
-  .bol svg { width: 1.7rem; height: 1.7rem; }
-  .voortgang li + li::before { top: 0.95rem; right: calc(50% + 1.65rem); left: calc(-50% + 1.65rem); }
-  .voortgang li:not(.nu) .stapnaam { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 620px) {
+  /* Op een telefoon is de stap waar je bent breder, en heeft alleen die een naam. */
+  .voortgang { --hoog: 3.1rem; --in: 0.85rem; --punt: 1.45rem; --diep: 0.6rem; }
+  .voortgang li + li { margin-left: calc(0.15rem - var(--diep)); }
+  .voortgang .nu { flex-grow: 2.3; }
+  .voortgang .vouw { width: 0.25rem; }
+  .voortgang .nummer { padding-right: 0.3rem; font-size: 0.8rem; }
+  .voortgang .paneel svg { width: min(1.9rem, 92%); }
+  .voortgang li:not(.nu) .lint::before { grid-row: 2; border-radius: 0; }
+  .voortgang li:not(.nu) .stapnaam { overflow: hidden; color: transparent; white-space: nowrap; }
 }
 
 @media (max-width: 760px) {
-  .overzicht ol { grid-template-columns: 1fr; gap: 1.1rem; }
-  .overzicht li { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; }
-  .overzicht .bol { grid-row: span 2; width: 3.75rem; height: 3.75rem; margin: 0; }
-  .overzicht .bol svg { width: 2.25rem; height: 2.25rem; }
-  .overzicht p { margin-top: 0; }
+  .overzicht .linten { --hoog: 4.5rem; --in: 1.7rem; --diep: 1.1rem; display: grid; gap: 0.9rem; }
+  .overzicht .linten li + li { margin-left: 0; }
+  .overzicht .lint { grid-template: auto auto / var(--in) 4.5rem var(--punt) 1fr; column-gap: 0; align-content: center; text-align: left; }
+  .overzicht .lint::before { display: none; }
+  .overzicht .strook { grid-area: 1 / 1 / 3 / 4; }
+  .overzicht .vouw { grid-area: 1 / 1 / 3 / 2; }
+  .overzicht .paneel { grid-area: 1 / 2 / 3 / 3; min-height: var(--hoog); }
+  .overzicht .nummer { grid-area: 1 / 3 / 3 / 4; text-align: center; }
+  .overzicht .stapnaam { grid-area: 1 / 4; align-self: end; padding: 0 0 0 0.9rem; }
+  .overzicht .stapuitleg { grid-area: 2 / 4; padding: 0 0 0 0.9rem; }
   .opening, .uitleg, .soorten, .naast { grid-template-columns: 1fr; }
   .opening { padding-right: 0; }
   .tekst { padding-right: var(--marge); }

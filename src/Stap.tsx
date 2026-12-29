@@ -62,13 +62,22 @@ const STAPPEN: readonly Stapgegevens[] = [
   },
 ];
 
-function Icoon({ children }: Readonly<{ children: ReactNode }>) {
+/** Eén stap als lint met een pijlpunt: de naam op een kaartje, het icoon in het midden, het nummer in de punt. */
+function Lint({ nr, uitleg }: Readonly<{ nr: number; uitleg?: boolean }>) {
+  const stap = STAPPEN[nr - 1]!;
   return (
-    <span className="bol">
-      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-        {children}
-      </svg>
-    </span>
+    <>
+      <span className="strook" />
+      <span className="vouw" />
+      <strong className="stapnaam">{stap.naam}</strong>
+      <span className="paneel">
+        <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+          {stap.icoon}
+        </svg>
+      </span>
+      <span className="nummer" aria-hidden="true">{`0${nr}`}</span>
+      {uitleg && <span className="stapuitleg">{stap.uitleg}</span>}
+    </>
   );
 }
 
@@ -77,12 +86,12 @@ export function Overzicht() {
   return (
     <section className="overzicht">
       <h2>In vijf stappen naar je patroon</h2>
-      <ol>
-        {STAPPEN.map(({ naam, uitleg, icoon }, i) => (
+      <ol className="linten">
+        {STAPPEN.map(({ naam }, i) => (
           <li key={naam} data-stap={i + 1}>
-            <Icoon>{icoon}</Icoon>
-            <strong>{naam}</strong>
-            <p>{uitleg}</p>
+            <span className="lint">
+              <Lint nr={i + 1} uitleg />
+            </span>
           </li>
         ))}
       </ol>
@@ -93,18 +102,20 @@ export function Overzicht() {
 /** De balk boven een stap: alleen waar je bent is in kleur, de andere stappen zijn zwart-wit. */
 function Voortgang({ nu }: Readonly<{ nu: number }>) {
   return (
-    <ol className="voortgang" aria-label="Stappen">
-      {STAPPEN.map(({ naam, icoon }, i) => {
+    <ol className="linten voortgang" aria-label="Stappen">
+      {STAPPEN.map(({ naam }, i) => {
         const nr = i + 1;
-        const beeld = (
-          <>
-            <Icoon>{icoon}</Icoon>
-            <span className="stapnaam">{naam}</span>
-          </>
-        );
         return (
           <li key={naam} className={nr === nu ? 'nu' : undefined} data-stap={nr} aria-current={nr === nu ? 'step' : undefined}>
-            {nr < nu ? <a href={`#stap-${nr}`}>{beeld}</a> : beeld}
+            {nr < nu ? (
+              <a className="lint" href={`#stap-${nr}`}>
+                <Lint nr={nr} />
+              </a>
+            ) : (
+              <span className="lint">
+                <Lint nr={nr} />
+              </span>
+            )}
           </li>
         );
       })}

@@ -66,8 +66,8 @@ test('voor je begint staan alle vijf de stappen bij elkaar', () => {
 
 test('de voortgangsbalk toont vijf stappen en waar je bent, en staat boven elke stap', async () => {
   const { container } = render(<App />);
-  const nu = () => [...container.querySelectorAll('.voortgang [aria-current=step]')].map((li) => li.textContent);
-  expect([...container.querySelectorAll('.voortgang li')].map((li) => li.textContent)).toEqual(['Plaatje', 'Motief', 'Techniek', 'Telpatroon', 'Garen']);
+  const nu = () => [...container.querySelectorAll('.voortgang [aria-current=step] .stapnaam')].map((li) => li.textContent);
+  expect([...container.querySelectorAll('.voortgang .stapnaam')].map((li) => li.textContent)).toEqual(['Plaatje', 'Motief', 'Techniek', 'Telpatroon', 'Garen']);
   expect(nu()).toEqual(['Plaatje']);
   kies(png('stof.png'));
   await screen.findByText('Hoeveel garen heb je nodig?', {}, { timeout: 25_000 });
